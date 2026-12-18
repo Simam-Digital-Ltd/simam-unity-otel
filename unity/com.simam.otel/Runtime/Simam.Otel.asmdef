@@ -1,0 +1,25 @@
+{
+    "name": "Simam.Otel",
+    "rootNamespace": "Simam.Otel",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.addressables",
+            "expression": "1.0.0",
+            "define": "SIMAM_OTEL_ADDRESSABLES"
+        },
+        {
+            "name": "com.unity.xr.management",
+            "expression": "4.0.0",
+            "define": "SIMAM_OTEL_XR"
+        }
+    ],
+    "noEngineReferences": false
+}

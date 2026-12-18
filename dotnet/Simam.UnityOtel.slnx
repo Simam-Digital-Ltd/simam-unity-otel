@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Simam.UnityOtel.AppHost/Simam.UnityOtel.AppHost.csproj" />
+    <Project Path="src/Simam.UnityOtel.SampleApi/Simam.UnityOtel.SampleApi.csproj" />
+    <Project Path="src/Simam.UnityOtel.ServiceDefaults/Simam.UnityOtel.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Simam.UnityOtel.SampleApi.Tests/Simam.UnityOtel.SampleApi.Tests.csproj" />
+  </Folder>
+</Solution>

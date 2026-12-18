@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Simam.UnityOtel.ServiceDefaults\Simam.UnityOtel.ServiceDefaults.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Simam.UnityOtel.SampleApi.Tests" />
+  </ItemGroup>
+</Project>

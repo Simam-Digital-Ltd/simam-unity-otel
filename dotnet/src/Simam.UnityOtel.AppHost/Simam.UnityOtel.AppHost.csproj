@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Aspire 17 AppHost: plain Microsoft.NET.Sdk plus Aspire.Hosting.AppHost and Aspire.Hosting.Dotnet (AddDotnetProject).
+    Services are added by path, so there are no ProjectReferences to them. Run with the repo-local CLI:
+    `dotnet tool restore` then `dotnet aspire run` (the global aspire is 13.6.1 and stays that way).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>simam-unity-otel-apphost</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+  </ItemGroup>
+</Project>
