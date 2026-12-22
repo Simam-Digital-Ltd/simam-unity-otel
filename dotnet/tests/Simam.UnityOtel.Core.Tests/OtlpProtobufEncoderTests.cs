@@ -3,6 +3,8 @@ using Google.Protobuf.Collections;
 using OpenTelemetry.Proto.Collector.Trace.V1;
 using OpenTelemetry.Proto.Trace.V1;
 using Simam.Otel;
+
+using Span = OpenTelemetry.Proto.Trace.V1.Span;
 using ProtoValue = OpenTelemetry.Proto.Common.V1.AnyValue;
 
 namespace Simam.UnityOtel.Core.Tests;

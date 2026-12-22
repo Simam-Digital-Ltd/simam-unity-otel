@@ -114,7 +114,7 @@ Aspire 17 dashboard accepts both.
 
 | Where | Package | Why | Status |
 |---|---|---|---|
-| Unity, optional | `com.unity.addressables` | Asset-load spans (slice 2). Compiled in only when present, through `versionDefines`. | Not added |
+| Unity, optional | `com.unity.addressables` | Asset-load spans (slice 2). Compiled in only when present, through `versionDefines`. | Not added. Tested on 22 Dec 2026 with 2.9.1, in a scratch copy |
 | Unity, optional | `com.unity.xr.management` | XR display and dropped-frame stats (slice 3). Compiled in only when present. | Not added |
 | Unity, tests | `com.unity.test-framework` | Unity-side play-mode tests. Usually already in a project. | Not added |
 | .NET sample | `OpenTelemetry.*` 1.21.0 and `Aspire.Hosting.*` 17.0.0 | ServiceDefaults and AppHost. **Already in the local NuGet cache**, so nothing new is downloaded. 1.22.0 is out; moving to it is a deliberate bump. | Used from cache |

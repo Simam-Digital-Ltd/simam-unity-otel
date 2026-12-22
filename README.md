@@ -4,9 +4,9 @@ An open-source bridge that sends OpenTelemetry traces and metrics from a Unity c
 the .NET Aspire dashboard. Web requests from the client carry a W3C `traceparent` header. That way a Unity XR app's
 scene loads, asset loads and taps line up, in one trace, with the ASP.NET Core API spans behind them.
 
-**Status: early.** The exporter core works: ids, `traceparent`, spans, OTLP protobuf and JSON, batching and retry rules.
-It has been tested against the live Aspire 17 dashboard from .NET. The Unity side (hooks, sending through
-UnityWebRequest, settings) isn't written yet, and nothing has been run inside Unity.
+**Status: early.** Spans work from Unity: scene loads, web requests, Addressables and your own markers. An IL2CPP web
+build and the sample API show up as one trace in the Aspire dashboard. Metrics and XR details are next; see
+[NEXT.md](NEXT.md).
 
 The plan is in [NEXT.md](NEXT.md).
 

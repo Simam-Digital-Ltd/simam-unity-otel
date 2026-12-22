@@ -22,8 +22,9 @@ data are invented.
 Aspire 17 runs from the repo-local `Aspire.Cli` tool (`dotnet/dotnet-tools.json`). Never update the global `aspire`
 (13.6.1): other repos on this machine depend on it.
 
-There is no Unity Editor step in CI or in agent work. Unity-side code is checked by the .NET test project that
-uses `dotnet/src/Simam.UnityOtel.Core`, which compiles `Runtime/Core` as linked files.
+`dotnet/src/Simam.UnityOtel.Core` compiles `Runtime/Core` as linked files, so most logic is tested without Unity. Put
+logic there when you can. The Unity layer is tested in `unity/dev-project`; its README has the commands. CI has no Unity
+step.
 
 ## Architecture rules
 
@@ -44,7 +45,7 @@ uses `dotnet/src/Simam.UnityOtel.Core`, which compiles `Runtime/Core` as linked 
   The OTLP protobuf is written by hand. Tests decode payloads with the official OTLP types.
 - **Optional Unity packages are compiled in only through `versionDefines`:**
   - `SIMAM_OTEL_ADDRESSABLES` and `SIMAM_OTEL_XR`;
-  - `package.json` has no hard dependencies.
+  - `package.json` depends only on modules built into Unity, never on a package that has to be downloaded.
 - **Attribute names come from one constants file.** Each one is checked against the OpenTelemetry semantic conventions
   pages. `telemetry.sdk.name` is `simam.unity.otel`, never `opentelemetry`, which is reserved.
 
@@ -52,14 +53,14 @@ uses `dotnet/src/Simam.UnityOtel.Core`, which compiles `Runtime/Core` as linked 
 
 1. **Privacy by default.** Never send any of the following unless a setting the developer turns on allows it:
    - a device identifier (`SystemInfo.deviceUniqueIdentifier`, `device.id`);
-   - a user name, or user or scene content;
-   - query strings or URL fragments.
+   - a user name, or user or scene content, which includes scene names and asset keys;
+   - query strings, URL fragments, or URLs that aren't http(s) (a file path can hold a user name).
 
    Every opt-in has a test proving it is off by default.
 2. **Fictional data only.** Never name a real employer, client or public health body anywhere in the repository.
 3. **No package downloads without Junaid's go.** The .NET sample uses versions already in the local NuGet cache. Name
    a new package in `docs/research.md` and ask.
-4. **Never install or upgrade a Unity Editor, and never open or modify Junaid's Unity projects.** Reading them is allowed.
+4. **Never install or upgrade a Unity Editor, and never open or modify Junaid's Unity projects.** Reading them is allowed. The only project to open is `unity/dev-project`.
 5. **Tests prove behaviour.** Never delete or weaken a test to make a build pass.
 6. **Processes are stopped by PID**, never by name: other work on this machine runs `dotnet` and Aspire too.
 

@@ -18,23 +18,21 @@ Each slice below is one commit (or a short series) that leaves the build green.
 - Proven against the live Aspire 17 dashboard; the answers are in ADR 0001. It hasn't been compiled in a Unity Editor
   or run under IL2CPP yet. That's the first thing to do in slice 2.
 
-## Slice 2: Unity hooks for spans
+## Slice 2: Unity hooks for spans (done 22 Dec 2026)
 
-- First, compile the package in a Unity 6000.0 project and make an IL2CPP build. That needs Junaid: he picks the
-  project or makes an empty one.
-- Time spans with a monotonic clock (`Stopwatch`) added to one wall-clock start. The device clock can jump, and the
-  dashboard shows a span that ends before it starts as lasting 24 days.
-- `SimamOtel` entry point and a `SimamOtelSettings` ScriptableObject (endpoint, headers, service name/version,
-  sampling, encoding), with an Editor inspector.
-- A transport using `UnityWebRequest` (`UploadHandlerRaw`, `SetRequestHeader`). It is driven from a coroutine or the
-  player loop, with no threads.
-- Spans for:
-  - scene load (`SceneManager.LoadSceneAsync`, `sceneLoaded`);
-  - Addressables loads, behind `SIMAM_OTEL_ADDRESSABLES` (wrap `AsyncOperationHandle` completion);
-  - web requests, through a `TracedWebRequest` helper that starts a CLIENT span and sets `traceparent`. Name the span
-    `{method}` or `{method} {template}`. Strip the query and fragment from `url.full`.
-- Custom gameplay markers: `SimamOtel.Marker("checkpoint.reached", attrs)` as span events or short spans.
-- Flush on `Application.quitting` and on pause, best-effort.
+- `unity/dev-project` is the empty Unity project Junaid chose for this. Tests: 20 play mode, 6 edit mode, plus 3 for
+  Addressables in a scratch copy.
+- `SimamOtel` (start, stop, spans, markers, scene loads), `SimamOtelSettings` with an inspector, `TracedWebRequest` and
+  `TracedAddressables`. A hidden object drives the exporter from `Update` and flushes on pause and quit.
+- Proven in an IL2CPP web build with stripping on High: root span, scene load, API call and the API's own span arrived
+  in the dashboard as one trace.
+- Learned: Unity resumes a coroutine waiting on a web request *before* it raises `completed`. A `using` block then
+  disposes the request too early, so `TracedWebRequest` is its own yieldable and awaitable type.
+- Not checked yet:
+  - a 6000.0 editor (only 6000.4.2f1 is installed here);
+  - IL2CPP on Windows (the module isn't installed) or on a headset;
+  - whether the last batch gets out when a player quits.
+- Sampling is done here too (a ratio for new traces; children follow their parent).
 
 ## Slice 3: metrics and XR resource attributes
 
@@ -66,7 +64,7 @@ Each slice below is one commit (or a short series) that leaves the build green.
 
 ## Slice 5: harden and package for release
 
-- Sampling (parent-based ratio), batch limits, gzip, reporting how many spans were dropped, offline buffer
+- Gzip, partial-success answers, reporting how many spans were dropped, offline buffer
   (in memory only).
 - Web build check: CORS through `Dashboard:Otlp:Cors:AllowedOrigins`, and no blocking waits.
 - `Documentation~` pages, `CHANGELOG`, version 0.1.0, a git URL install

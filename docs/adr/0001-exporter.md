@@ -82,4 +82,6 @@ Tested with Aspire 17.0.0, the `http` launch profile, and payloads from our own 
 | Where is OTLP/HTTP switched on? | `ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL` in `launchSettings.json` works. No `aspire.config.json` profile is needed. |
 | Do the traces join? | Yes: our root span, our client span and the API's server span appeared as one trace, through `traceparent`. |
 
-The Collector fallback is not needed. Still unproven: compiling in a Unity Editor and running under IL2CPP (slice 2).
+The Collector fallback is not needed. Slice 2 (22 Dec 2026) proved the rest: the
+package compiles in Unity 6000.4.2f1, and an IL2CPP web build with stripping on High sent a trace that the dashboard
+joined to the API's span. IL2CPP on Windows and on a headset hasn't been tried.

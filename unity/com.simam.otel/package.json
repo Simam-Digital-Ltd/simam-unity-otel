@@ -16,5 +16,7 @@
   "author": {
     "name": "Junaid Malik, Simam Digital"
   },
-  "dependencies": {}
+  "dependencies": {
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
 }
