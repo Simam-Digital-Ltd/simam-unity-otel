@@ -20,7 +20,8 @@ Each slice below is one commit (or a short series) that leaves the build green.
   - a retry policy: 408/429/502/503/504 with `Retry-After` and jittered backoff, never 400, never on `partialSuccess`.
 - Add `dotnet/tests/Simam.UnityOtel.Core.Tests` (`netstandard2.1`-compatible files linked from `Runtime/Core`). Include
   golden payloads, decoded in the test with the official OTLP protos. That needs `Google.Protobuf` plus the proto
-  files, **test-only, so ask Junaid before adding them**.
+  files. **Junaid approved this on 22 Dec 2026 for the test project only**; it never goes in the Unity package or the
+  sample API.
 - Spike: POST a hand-built span to the AppHost dashboard's OTLP/HTTP endpoint (18720) and settle three things:
   - Does the dashboard accept `application/json` as well as protobuf?
   - Does the AppHost enforce `x-otlp-api-key`, and how does the client get the key?
@@ -83,7 +84,7 @@ Each slice below is one commit (or a short series) that leaves the build green.
 
 ## Open questions for Junaid
 
-- OK to add `Google.Protobuf` (test project only) for golden-payload checks in slice 1?
+- OK to add `Aspire.Hosting.Testing` 17.0.0 for the slice 4 integration test? Only 13.4.6 is cached.
 - Should the package minimum stay at Unity `6000.0`, or must 2022.3 be supported?
 - The repo isn't on GitHub yet. The active gh account can't see Simam-Digital-Ltd; see the report from the thread that
   created this.
