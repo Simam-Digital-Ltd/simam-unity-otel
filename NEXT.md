@@ -66,7 +66,8 @@ Each slice below is one commit (or a short series) that leaves the build green.
   `POST /api/sessions/{id}/checkpoints`. They return invented data.
 - The AppHost turns on OTLP/HTTP for the dashboard (whatever slice 1 found) and passes the endpoint and key to the
   Unity sample through a small `GET /api/telemetry-config` for development only. Alternatively it documents them.
-- Integration test (needs `Aspire.Hosting.Testing` 17.0.0. Only 13.4.6 is cached, so **ask Junaid before adding it**): send a request with a known `traceparent` and check the
+- Integration test (needs `Aspire.Hosting.Testing` 17.0.0; **Junaid approved it on 22 Dec 2026 for test projects
+  only**): send a request with a known `traceparent` and check the
   API span is a child of it.
 - A `Samples~/TracedRequests` sample in the package. It has a scene-less MonoBehaviour that loads a level and calls the
   API.
@@ -84,7 +85,6 @@ Each slice below is one commit (or a short series) that leaves the build green.
 
 ## Open questions for Junaid
 
-- OK to add `Aspire.Hosting.Testing` 17.0.0 for the slice 4 integration test? Only 13.4.6 is cached.
 - Should the package minimum stay at Unity `6000.0`, or must 2022.3 be supported?
 - The repo isn't on GitHub yet. The active gh account can't see Simam-Digital-Ltd; see the report from the thread that
   created this.

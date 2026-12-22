@@ -118,5 +118,5 @@ dashboard accepts.
 | Unity, tests | `com.unity.test-framework` | Unity-side play-mode tests. Usually already in a project. | Not added |
 | .NET sample | `OpenTelemetry.*` 1.21.0 and `Aspire.Hosting.*` 17.0.0 | ServiceDefaults and AppHost. **Already in the local NuGet cache**, so nothing new is downloaded. 1.22.0 is out; moving to it is a deliberate bump. | Used from cache |
 | .NET tests | `Google.Protobuf` and the OTLP proto files | Decode golden payloads in `Simam.UnityOtel.Core.Tests` (slice 1). | **Approved 22 Dec 2026, test project only.** Not added yet |
-| .NET tests | `Aspire.Hosting.Testing` 17.0.0 | Trace-join integration test (slice 4). Only 13.4.6 is cached. | Not approved yet |
+| .NET tests | `Aspire.Hosting.Testing` 17.0.0 | Trace-join integration test (slice 4). Only 13.4.6 is cached. | **Approved 22 Dec 2026, test projects only.** Not added yet |
 | Not planned | `OpenTelemetry`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, `Google.Protobuf`, `System.Diagnostics.DiagnosticSource` inside Unity | Rejected in ADR 0001. | Not added |
