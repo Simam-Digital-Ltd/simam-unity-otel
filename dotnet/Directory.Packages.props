@@ -11,6 +11,10 @@
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.0" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
   </ItemGroup>
+  <ItemGroup Label="Security pins (transitive)">
+    <!-- Aspire.Hosting 17.0.0 asks for 18.1.0, which has GHSA-r5w3-c3gf-w53h. Drop this once Aspire moves past it. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
   <ItemGroup Label="Service defaults">
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.11.1" />
@@ -21,6 +25,7 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
   </ItemGroup>
   <ItemGroup Label="Testing">
+    <PackageVersion Include="Google.Protobuf" Version="3.36.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
   </ItemGroup>

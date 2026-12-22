@@ -4,10 +4,10 @@ Sends OpenTelemetry traces and metrics from a Unity client to an OTLP/HTTP colle
 dashboard. Web requests carry a W3C `traceparent` header, so a tap in a headset and the API call behind it show up as
 one trace.
 
-**Status: skeleton.** Assembly definitions only, with no code yet. See `NEXT.md` at the repository root for the
+**Status: early.** `Runtime/Core` works and is tested from .NET; the Unity hooks aren't written yet. See `NEXT.md` at the repository root for the
 slice plan, and `docs/adr/0001-exporter.md` for why this package doesn't use the OpenTelemetry .NET SDK.
 
-## Install (once slice 1 lands)
+## Install (once slice 2 lands)
 
 In Package Manager, choose **Add package from disk** and pick this folder's `package.json`. Alternatively, add a
 git URL with `?path=unity/com.simam.otel`.

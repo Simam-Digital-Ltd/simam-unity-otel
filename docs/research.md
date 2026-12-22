@@ -91,7 +91,8 @@ From [aspire.dev/dashboard/configuration](https://aspire.dev/dashboard/configura
   where to set it: one says an `aspire.config.json` launch profile, the other shows `launchSettings.json`.
 - Auth: `Dashboard:Otlp:AuthMode` is `ApiKey`, `ClientCertificate` or `Unsecured`, and a key is sent as the
   `x-otlp-api-key` header. Under the AppHost an API key is enabled automatically, according to the browser-telemetry
-  page; the configuration page gives `Unsecured` as the default. Slice 1 has to find out which is true.
+  page; the configuration page gives `Unsecured` as the default. Slice 1 found that the AppHost does enforce a key
+  ([ADR 0001](adr/0001-exporter.md)).
 - CORS: `Dashboard:Otlp:Cors:AllowedOrigins`. This matters only for Unity Web builds. Under the AppHost, resource
   origins are allowed automatically.
 
@@ -106,8 +107,8 @@ can't do JSON and doesn't use UnityWebRequest. A small exporter of our own avoid
 - the encoder kept behind an interface.
 
 Because the dashboard is only documented to take protobuf, binary protobuf (written by hand, with no
-`Google.Protobuf`) should be the default encoding, and JSON a debug option. Slice 1 proves which one the Aspire 17
-dashboard accepts.
+`Google.Protobuf`) should be the default encoding, and JSON a debug option. Slice 1 proved that the
+Aspire 17 dashboard accepts both.
 
 ## Packages that would be needed (each needs Junaid's go)
 
@@ -117,6 +118,7 @@ dashboard accepts.
 | Unity, optional | `com.unity.xr.management` | XR display and dropped-frame stats (slice 3). Compiled in only when present. | Not added |
 | Unity, tests | `com.unity.test-framework` | Unity-side play-mode tests. Usually already in a project. | Not added |
 | .NET sample | `OpenTelemetry.*` 1.21.0 and `Aspire.Hosting.*` 17.0.0 | ServiceDefaults and AppHost. **Already in the local NuGet cache**, so nothing new is downloaded. 1.22.0 is out; moving to it is a deliberate bump. | Used from cache |
-| .NET tests | `Google.Protobuf` and the OTLP proto files | Decode golden payloads in `Simam.UnityOtel.Core.Tests` (slice 1). | **Approved 22 Dec 2026, test project only.** Not added yet |
+| .NET tests | `Google.Protobuf` and the OTLP proto files | Decode golden payloads in `Simam.UnityOtel.Core.Tests` (slice 1). | **Approved 22 Dec 2026, test project only.** Added: 3.36.2, from the cache |
+| .NET sample | `YamlDotNet` 18.1.2 | Security pin. Aspire.Hosting 17.0.0 asks for 18.1.0, which has [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h). | Pinned, from the cache |
 | .NET tests | `Aspire.Hosting.Testing` 17.0.0 | Trace-join integration test (slice 4). Only 13.4.6 is cached. | **Approved 22 Dec 2026, test projects only.** Not added yet |
 | Not planned | `OpenTelemetry`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, `Google.Protobuf`, `System.Diagnostics.DiagnosticSource` inside Unity | Rejected in ADR 0001. | Not added |

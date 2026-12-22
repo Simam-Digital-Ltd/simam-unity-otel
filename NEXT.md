@@ -9,29 +9,21 @@ Slice 0 (skeleton) is done:
 
 Each slice below is one commit (or a short series) that leaves the build green.
 
-## Slice 1: exporter core and proof against the dashboard
+## Slice 1: exporter core and proof against the dashboard (done 22 Dec 2026)
 
-- In `Runtime/Core`, with no UnityEngine:
-  - `TraceId`/`SpanId` (random, non-zero, lowercase hex) and `TraceParent` (parse and format to the W3C rules);
-  - `SpanData`, `Resource`, attributes;
-  - `IOtlpEncoder` with `OtlpProtobufEncoder` (hand-written varint/length-delimited, the default) and
-    `OtlpJsonEncoder` (hex ids, integer enums, int64 as strings);
-  - a bounded batch queue;
-  - a retry policy: 408/429/502/503/504 with `Retry-After` and jittered backoff, never 400, never on `partialSuccess`.
-- Add `dotnet/tests/Simam.UnityOtel.Core.Tests` (`netstandard2.1`-compatible files linked from `Runtime/Core`). Include
-  golden payloads, decoded in the test with the official OTLP protos. That needs `Google.Protobuf` plus the proto
-  files. **Junaid approved this on 22 Dec 2026 for the test project only**; it never goes in the Unity package or the
-  sample API.
-- Spike: POST a hand-built span to the AppHost dashboard's OTLP/HTTP endpoint (18720) and settle three things:
-  - Does the dashboard accept `application/json` as well as protobuf?
-  - Does the AppHost enforce `x-otlp-api-key`, and how does the client get the key?
-  - Does the endpoint work from `launchSettings.json`, or only from an `aspire.config.json` launch profile? The docs
-    disagree.
-
-  Record the answers in ADR 0001.
+- `Runtime/Core` holds ids, `TraceParent`, `SpanData`, attributes, `OtelResource`, the protobuf and JSON encoders,
+  `BatchQueue` (drops the oldest when full and counts the drops) and `RetryPolicy`.
+- `dotnet/src/Simam.UnityOtel.Core` compiles those files as .NET Standard 2.1 and C# 9, the way Unity does.
+  `dotnet/tests/Simam.UnityOtel.Core.Tests` decodes protobuf payloads with the official OTLP v1.12.0 types.
+- Proven against the live Aspire 17 dashboard; the answers are in ADR 0001. It hasn't been compiled in a Unity Editor
+  or run under IL2CPP yet. That's the first thing to do in slice 2.
 
 ## Slice 2: Unity hooks for spans
 
+- First, compile the package in a Unity 6000.0 project and make an IL2CPP build. That needs Junaid: he picks the
+  project or makes an empty one.
+- Time spans with a monotonic clock (`Stopwatch`) added to one wall-clock start. The device clock can jump, and the
+  dashboard shows a span that ends before it starts as lasting 24 days.
 - `SimamOtel` entry point and a `SimamOtelSettings` ScriptableObject (endpoint, headers, service name/version,
   sampling, encoding), with an Editor inspector.
 - A transport using `UnityWebRequest` (`UploadHandlerRaw`, `SetRequestHeader`). It is driven from a coroutine or the
@@ -64,8 +56,8 @@ Each slice below is one commit (or a short series) that leaves the build green.
 
 - Sample API endpoints that a fictional XR training app ("Lantern Grove") calls: `GET /api/levels/{id}`,
   `POST /api/sessions/{id}/checkpoints`. They return invented data.
-- The AppHost turns on OTLP/HTTP for the dashboard (whatever slice 1 found) and passes the endpoint and key to the
-  Unity sample through a small `GET /api/telemetry-config` for development only. Alternatively it documents them.
+- OTLP/HTTP is already on (18720, in `launchSettings.json`). Set `AppHost:OtlpApiKey` in user secrets so the key stays
+  the same between runs, and document pasting it into `SimamOtelSettings`. Never ship a key in a build or commit one.
 - Integration test (needs `Aspire.Hosting.Testing` 17.0.0; **Junaid approved it on 22 Dec 2026 for test projects
   only**): send a request with a known `traceparent` and check the
   API span is a child of it.
@@ -74,7 +66,7 @@ Each slice below is one commit (or a short series) that leaves the build green.
 
 ## Slice 5: harden and package for release
 
-- Sampling (parent-based ratio), batch limits, gzip, back-pressure (drop the oldest, count the drops), offline buffer
+- Sampling (parent-based ratio), batch limits, gzip, reporting how many spans were dropped, offline buffer
   (in memory only).
 - Web build check: CORS through `Dashboard:Otlp:Cors:AllowedOrigins`, and no blocking waits.
 - `Documentation~` pages, `CHANGELOG`, version 0.1.0, a git URL install

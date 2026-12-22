@@ -23,7 +23,7 @@ Aspire 17 runs from the repo-local `Aspire.Cli` tool (`dotnet/dotnet-tools.json`
 (13.6.1): other repos on this machine depend on it.
 
 There is no Unity Editor step in CI or in agent work. Unity-side code is checked by the .NET test project that
-compiles `Runtime/Core` as linked files (from slice 1).
+uses `dotnet/src/Simam.UnityOtel.Core`, which compiles `Runtime/Core` as linked files.
 
 ## Architecture rules
 
@@ -32,7 +32,8 @@ compiles `Runtime/Core` as linked files (from slice 1).
   - `traceparent`;
   - batching and retry.
 
-  It must compile both in Unity and in the `netstandard2.1` test project.
+  It must compile both in Unity and in `dotnet/src/Simam.UnityOtel.Core` (.NET Standard 2.1, C# 9). Every new file in
+  the package needs a `.meta` file.
 - **Unity-safe code only in the package:**
   - C# 9 and no init-only setters;
   - no reflection, no `System.Reflection.Emit`, no threads or `Task.Run`;
@@ -40,7 +41,7 @@ compiles `Runtime/Core` as linked files (from slice 1).
 
   A package can't ship `link.xml`, so nothing may depend on code surviving stripping by luck.
 - **No OpenTelemetry .NET SDK, Google.Protobuf or DiagnosticSource inside Unity** ([ADR 0001](docs/adr/0001-exporter.md)).
-  The OTLP protobuf is written by hand. Payloads are checked against golden files in tests.
+  The OTLP protobuf is written by hand. Tests decode payloads with the official OTLP types.
 - **Optional Unity packages are compiled in only through `versionDefines`:**
   - `SIMAM_OTEL_ADDRESSABLES` and `SIMAM_OTEL_XR`;
   - `package.json` has no hard dependencies.

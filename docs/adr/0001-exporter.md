@@ -1,6 +1,6 @@
 # ADR 0001: Our own small OTLP/HTTP exporter, not the OpenTelemetry .NET SDK, inside Unity
 
-- Status: Accepted (skeleton). Slice 1 checks that the Aspire 17 dashboard accepts it.
+- Status: Accepted. Proven against the live Aspire 17 dashboard on 22 December 2026 (below).
 - Date: 18 December 2026
 - Evidence: [docs/research.md](../research.md)
 
@@ -45,8 +45,8 @@ Option 3.
   (`application/json`, following the OTLP JSON rules) is kept as an option for collectors and for reading payloads
   while debugging.
 - **The core code goes in `Runtime/Core` with no `UnityEngine` reference:** model, encoders, `traceparent`, batching
-  and retry policy. A `netstandard2.1` .NET test project compiles those files as links, so xUnit v3 can test them fast,
-  without a Unity Editor. Unity-facing code (hooks, UnityWebRequest transport, frame stats) lives in the rest of
+  and retry policy. `dotnet/src/Simam.UnityOtel.Core` compiles those files as links for
+  .NET Standard 2.1 and C# 9, so xUnit v3 can test them fast, without a Unity Editor. Unity-facing code (hooks, UnityWebRequest transport, frame stats) lives in the rest of
   `Runtime`.
 - **Our own SDK identity.** The official name `telemetry.sdk.name = opentelemetry` is reserved, so we use
   `telemetry.sdk.name = simam.unity.otel` and `telemetry.sdk.language = dotnet`.
@@ -68,6 +68,18 @@ Option 3.
   against the semconv pages.
 - If Unity moves to CoreCLR and the official SDK becomes supported there, we can revisit. The public API of the
   package (spans, markers and metrics) should not need to change.
-- **Risk:** the AppHost-launched dashboard may need its OTLP/HTTP endpoint enabled and an API key sent. Slice 1
-  settles both. If the dashboard rejects our payloads, the fallback is to send them to an OpenTelemetry Collector and
-  let it forward to the dashboard over gRPC. The Collector runs as a container, and there is no Docker yet.
+
+## What the live dashboard does (slice 1)
+
+Tested with Aspire 17.0.0, the `http` launch profile, and payloads from our own encoders.
+
+| Question | Answer |
+|---|---|
+| Does it accept protobuf? | Yes: 200, and the spans show up. |
+| Does it accept JSON? | Yes: 200, and the spans show up. The docs don't promise it, so protobuf stays the default. |
+| Is the API key enforced under the AppHost? | Yes: 401 without `x-otlp-api-key`. |
+| How does a client get the key? | The AppHost makes a new one for each run unless `AppHost:OtlpApiKey` is set. Set it, and the client can use a known development key. |
+| Where is OTLP/HTTP switched on? | `ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL` in `launchSettings.json` works. No `aspire.config.json` profile is needed. |
+| Do the traces join? | Yes: our root span, our client span and the API's server span appeared as one trace, through `traceparent`. |
+
+The Collector fallback is not needed. Still unproven: compiling in a Unity Editor and running under IL2CPP (slice 2).
