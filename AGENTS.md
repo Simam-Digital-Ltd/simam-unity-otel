@@ -17,6 +17,7 @@ data are invented.
 |---|---|
 | Build everything (warnings are errors) | `dotnet build Simam.UnityOtel.slnx` |
 | Tests | `dotnet test --solution Simam.UnityOtel.slnx` |
+| Only the quick tests, without starting the AppHost | `dotnet test --project tests/Simam.UnityOtel.Core.Tests`, or `SampleApi.Tests` |
 | Run the sample with the dashboard | `dotnet tool restore`, then `dotnet aspire run --detach --format Json --non-interactive` (prints the PIDs) |
 
 Aspire 17 runs from the repo-local `Aspire.Cli` tool (`dotnet/dotnet-tools.json`). Never update the global `aspire`

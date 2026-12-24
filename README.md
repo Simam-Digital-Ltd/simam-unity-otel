@@ -61,8 +61,19 @@ dotnet build Simam.UnityOtel.slnx
 dotnet test --solution Simam.UnityOtel.slnx
 ```
 
+`Simam.UnityOtel.AppHost.Tests` starts the real AppHost and checks that the API's spans are children of the client's.
+
 Run the sample with the repo-local Aspire CLI (`dotnet tool restore`, then `dotnet aspire run`). The global `aspire`
-is 13.6.1 and is left alone.
+is 13.6.1 and is left alone. The sample API belongs to "Lantern Grove", an invented XR training app:
+
+| Endpoint | Answer |
+|---|---|
+| `GET /api/levels/{id}` | A level and its checkpoints. Try `lantern-path` |
+| `POST /api/sessions/{id}/checkpoints` | The next checkpoint. `id` is a random GUID; the body has `levelId` and `checkpoint` |
+| `GET /api/ping` | The trace the request joined |
+
+To see Unity and the API in one trace, follow the
+[Traced requests sample](unity/com.simam.otel/Samples~/TracedRequests/README.md).
 
 ## Licence
 

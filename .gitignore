@@ -10,6 +10,8 @@ TestResults/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
 [Bb]uilds/
+unity/dev-project/Assets/Samples/
+unity/dev-project/Assets/Samples.meta
 unity/dev-project/*.csproj
 unity/dev-project/*.sln*
 unity/dev-project/*.xml

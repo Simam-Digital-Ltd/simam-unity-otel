@@ -8,3 +8,4 @@
   markers, sampling, and an exporter driven by the player loop.
 - Metrics: frame time, dropped frames, memory and reconnects. Operating system details on everything sent; device model
   and XR display are opt-in.
+- Sample: Traced requests.

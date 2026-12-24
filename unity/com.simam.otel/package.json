@@ -18,5 +18,12 @@
   },
   "dependencies": {
     "com.unity.modules.unitywebrequest": "1.0.0"
-  }
+  },
+  "samples": [
+    {
+      "displayName": "Traced requests",
+      "description": "Loads a level from the sample API and reports a checkpoint, all in one trace.",
+      "path": "Samples~/TracedRequests"
+    }
+  ]
 }

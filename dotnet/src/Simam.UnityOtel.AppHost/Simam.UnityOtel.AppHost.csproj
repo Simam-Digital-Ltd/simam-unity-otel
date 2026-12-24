@@ -8,6 +8,14 @@
     <OutputType>Exe</OutputType>
     <UserSecretsId>simam-unity-otel-apphost</UserSecretsId>
   </PropertyGroup>
+  <!--
+    A plain build takes Aspire's process launcher from whichever `aspire` is on PATH, here 13.6.1. Use the repo-local
+    CLI's own instead (`dotnet tool restore` puts it there), so tests run on the same version as `dotnet aspire run`.
+  -->
+  <PropertyGroup Condition="'$(AspireCliPath)' == '' and '$(OS)' == 'Windows_NT'">
+    <RepoAspireCli>$(NuGetPackageRoot)aspire.cli.win-x64/17.0.0/tools/any/win-x64/aspire.exe</RepoAspireCli>
+    <AspireCliPath Condition="Exists('$(RepoAspireCli)')">$(RepoAspireCli)</AspireCliPath>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.Dotnet" />

@@ -12,6 +12,11 @@ one trace.
 In Package Manager, choose **Add package from disk** and pick this folder's `package.json`. Alternatively, add a
 git URL with `?path=unity/com.simam.otel`.
 
+## Try it
+
+In Package Manager, select this package, open **Samples** and import **Traced requests**. Its README has the steps for
+seeing Unity and an API in one trace in the Aspire dashboard.
+
 ## Use
 
 Create settings with **Assets > Create > Simam > OpenTelemetry Settings**, then:
@@ -67,6 +72,7 @@ the XR display in use (start the headset before telemetry). A device id is never
 | `Runtime/Core` | `Simam.Otel` | Plain C# 9, no `UnityEngine`. Also compiled by the .NET test project. |
 | `Runtime` | `Simam.Otel` | Unity hooks: scene loads, Addressables (`SIMAM_OTEL_ADDRESSABLES`), UnityWebRequest, frame stats, XR (`SIMAM_OTEL_XR`) |
 | `Editor` | `Simam.Otel.Editor` | Settings asset and inspector |
+| `Samples~/TracedRequests` | none | Imported from Package Manager |
 | `Tests/Runtime`, `Tests/Editor` | `Simam.Otel.Tests`, `Simam.Otel.Editor.Tests` | Unity Test Framework |
 
 MIT licence. Built by Junaid Malik · Simam Digital.

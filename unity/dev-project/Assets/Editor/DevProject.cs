@@ -1,7 +1,9 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
+using UnityEditor.PackageManager.UI;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -28,6 +30,13 @@ public static class DevProject
             new EditorBuildSettingsScene(GroveScene, true),
         };
         AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>Copies the package's sample into Assets/Samples, the way the Package Manager window does.</summary>
+    public static void ImportSample()
+    {
+        var sample = Sample.FindByPackage("com.simam.otel", null).Single();
+        if (!sample.Import(Sample.ImportOptions.OverridePreviousImports)) throw new Exception("The sample wasn't imported.");
     }
 
     /// <summary>A web build. Web builds always use IL2CPP.</summary>

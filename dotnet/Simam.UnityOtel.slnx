@@ -6,6 +6,7 @@
     <Project Path="src/Simam.UnityOtel.ServiceDefaults/Simam.UnityOtel.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Simam.UnityOtel.AppHost.Tests/Simam.UnityOtel.AppHost.Tests.csproj" />
     <Project Path="tests/Simam.UnityOtel.Core.Tests/Simam.UnityOtel.Core.Tests.csproj" />
     <Project Path="tests/Simam.UnityOtel.SampleApi.Tests/Simam.UnityOtel.SampleApi.Tests.csproj" />
   </Folder>

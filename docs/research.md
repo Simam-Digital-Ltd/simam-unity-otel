@@ -123,5 +123,5 @@ Aspire 17 dashboard accepts both.
 | .NET sample | `OpenTelemetry.*` 1.21.0 and `Aspire.Hosting.*` 17.0.0 | ServiceDefaults and AppHost. **Already in the local NuGet cache**, so nothing new is downloaded. 1.22.0 is out; moving to it is a deliberate bump. | Used from cache |
 | .NET tests | `Google.Protobuf` and the OTLP proto files | Decode golden payloads in `Simam.UnityOtel.Core.Tests` (slice 1). | **Approved 22 Dec 2026, test project only.** Added: 3.36.2, from the cache |
 | .NET sample | `YamlDotNet` 18.1.2 | Security pin. Aspire.Hosting 17.0.0 asks for 18.1.0, which has [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h). | Pinned, from the cache |
-| .NET tests | `Aspire.Hosting.Testing` 17.0.0 | Trace-join integration test (slice 4). Only 13.4.6 is cached. | **Approved 22 Dec 2026, test projects only.** Not added yet |
+| .NET tests | `Aspire.Hosting.Testing` 17.0.0 | Trace-join integration test (slice 4). | **Approved 22 Dec 2026, test projects only.** Added on 24 Dec 2026; it also downloaded `Polly.Extensions` 8.7.0, which it depends on |
 | Not planned | `OpenTelemetry`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, `Google.Protobuf`, `System.Diagnostics.DiagnosticSource` inside Unity | Rejected in ADR 0001. | Not added |

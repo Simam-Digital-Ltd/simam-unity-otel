@@ -53,17 +53,20 @@ Each slice below is one commit (or a short series) that leaves the build green.
     run;
   - a browser that slows a background page to a few frames a second (rather than one) makes those count as dropped.
 
-## Slice 4: the .NET side shows one trace
+## Slice 4: the .NET side shows one trace (done 24 Dec 2026)
 
-- Sample API endpoints that a fictional XR training app ("Lantern Grove") calls: `GET /api/levels/{id}`,
-  `POST /api/sessions/{id}/checkpoints`. They return invented data.
-- OTLP/HTTP is already on (18720, in `launchSettings.json`). Set `AppHost:OtlpApiKey` in user secrets so the key stays
-  the same between runs, and document pasting it into `SimamOtelSettings`. Never ship a key in a build or commit one.
-- Integration test (needs `Aspire.Hosting.Testing` 17.0.0; **Junaid approved it on 22 Dec 2026 for test projects
-  only**): send a request with a known `traceparent` and check the
-  API span is a child of it.
-- A `Samples~/TracedRequests` sample in the package. It has a scene-less MonoBehaviour that loads a level and calls the
-  API.
+- Sample API for the invented "Lantern Grove" app: `GET /api/levels/{id}` and `POST /api/sessions/{id}/checkpoints`. It
+  keeps nothing, and the session id must be a GUID, so a name can't end up there.
+- `Simam.UnityOtel.AppHost.Tests` starts the real AppHost and reads the spans the API exports: they are children of the
+  client's. The client side is the package's own Core code, not a Unity player.
+- `Samples~/TracedRequests` in the package, tested in `unity/dev-project` against a stand-in API (27 play mode tests).
+- Learned:
+  - a plain build took Aspire's process launcher from the global 13.6.1 CLI. The AppHost project now points at the
+    repo-local 17.0.0 one;
+  - on a busy PC that launcher can take about 50 seconds to start, so the test allows 90.
+- Not checked yet:
+  - the sample against the live dashboard, following its README step by step;
+  - the edit mode and Addressables tests weren't rerun in this slice; the package's runtime code didn't change.
 
 ## Slice 5: harden and package for release
 

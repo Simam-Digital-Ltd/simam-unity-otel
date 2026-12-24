@@ -1,5 +1,5 @@
 // Sample API that the Unity client calls. ASP.NET Core reads the incoming W3C `traceparent` header by default, so a
-// request from the Unity bridge continues the client's trace. Slice 4 adds the real endpoints (see NEXT.md).
+// request from the Unity bridge continues the client's trace.
 using System.Diagnostics;
 using Simam.UnityOtel.SampleApi;
 
@@ -13,5 +13,7 @@ app.MapDefaultEndpoints();
 
 // Echoes the trace the request joined, so a client (or a smoke test) can check that propagation worked.
 app.MapGet("/api/ping", () => TraceEcho.From(Activity.Current));
+
+app.MapLanternGrove();
 
 app.Run();

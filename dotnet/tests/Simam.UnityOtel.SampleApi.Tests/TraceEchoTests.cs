@@ -3,7 +3,6 @@ using Simam.UnityOtel.SampleApi;
 
 namespace Simam.UnityOtel.SampleApi.Tests;
 
-// Placeholder for the skeleton: proves the test project builds and runs. Slice 1 adds the exporter core tests.
 public class TraceEchoTests
 {
     [Fact]
