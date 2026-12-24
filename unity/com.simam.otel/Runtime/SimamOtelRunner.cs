@@ -13,7 +13,7 @@ namespace Simam.Otel
             return host.AddComponent<SimamOtelRunner>();
         }
 
-        private void Update() => SimamOtel.Tick();
+        private void Update() => SimamOtel.Tick(Time.unscaledDeltaTime);
 
         private void OnApplicationPause(bool paused) => SimamOtel.OnPaused(paused);
 

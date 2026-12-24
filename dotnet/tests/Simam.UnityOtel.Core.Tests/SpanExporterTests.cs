@@ -11,7 +11,7 @@ public class SpanExporterTests
 
     public SpanExporterTests() =>
         _exporter = new SpanExporter(new CountingEncoder(), OtelResource.Create("lantern-grove", "1.0"), _transport,
-            new RetryPolicy(() => 1), () => _now, _warnings.Add);
+            new RetryPolicy(() => 1), () => _now, new ExportWarnings(_warnings.Add));
 
     [Fact]
     public void Sends_nothing_when_there_is_nothing_to_send()
@@ -30,6 +30,7 @@ public class SpanExporterTests
 
         Advance(1);
         _transport.Sizes.ShouldBe([3]);
+        _transport.ContentType.ShouldBe("test/count");
     }
 
     [Fact]
@@ -179,31 +180,8 @@ public class SpanExporterTests
         public string ContentType => "test/count";
 
         public byte[] EncodeTraces(OtelResource resource, IReadOnlyList<SpanData> spans) => new byte[spans.Count];
-    }
 
-    private sealed class FakeTransport : IExportTransport
-    {
-        private readonly List<Action<ExportResult>?> _pending = [];
-
-        public List<byte[]> Sent { get; } = [];
-
-        public IEnumerable<int> Sizes => Sent.Select(b => b.Length);
-
-        public int? AnswerAtOnce { get; set; }
-
-        public void Send(byte[] body, string contentType, Action<ExportResult> done)
-        {
-            contentType.ShouldBe("test/count");
-            Sent.Add(body);
-            _pending.Add(done);
-            if (AnswerAtOnce is { } status) Complete(_pending.Count - 1, status);
-        }
-
-        public void Complete(int index, int status, string? retryAfter = null)
-        {
-            var done = _pending[index];
-            _pending[index] = null;
-            done?.Invoke(new ExportResult(status, retryAfter));
-        }
+        public byte[] EncodeMetrics(OtelResource resource, IReadOnlyList<Metric> metrics, ulong timeUnixNano) =>
+            throw new NotSupportedException();
     }
 }

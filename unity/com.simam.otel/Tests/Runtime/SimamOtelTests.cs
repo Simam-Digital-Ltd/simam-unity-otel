@@ -244,10 +244,85 @@ namespace Simam.Otel.Tests
             SimamOtel.Flush();
             yield return Until(() => server.Exports.Count > 0);
 
-            Assert.That(Body, Does.Not.Contain(SystemInfo.deviceUniqueIdentifier));
-            Assert.That(Body, Does.Not.Contain(SystemInfo.deviceName));
-            Assert.That(Body, Does.Not.Contain("device."));
+            yield return Until(() => server.Metrics.Count > 0);
+
+            var everything = Body + MetricsBody;
+            Assert.That(everything, Does.Not.Contain(SystemInfo.deviceUniqueIdentifier));
+            Assert.That(everything, Does.Not.Contain(SystemInfo.deviceName));
+            Assert.That(everything, Does.Not.Contain(SystemInfo.deviceModel));
+            Assert.That(everything, Does.Not.Contain("device."));
+            Assert.That(everything, Does.Contain("os.type"));
         }
+
+        [UnityTest]
+        public IEnumerator The_device_model_is_sent_when_opted_in()
+        {
+            settings.RecordDeviceModel = true;
+            SimamOtel.Start(settings);
+            SimamOtel.StartSpan("x").End();
+            SimamOtel.Flush();
+            yield return Until(() => server.Exports.Count > 0);
+
+            Assert.That(Body, Does.Contain("device.model.identifier").And.Not.Contain(SystemInfo.deviceUniqueIdentifier));
+        }
+
+        [UnityTest]
+        public IEnumerator Sends_frame_memory_and_reconnect_metrics()
+        {
+            settings.SetHeader("x-otlp-api-key", "test-only");
+            SimamOtel.Start(settings);
+            for (var i = 0; i < 5; i++) yield return null;
+            SimamOtel.CountReconnect();
+            SimamOtel.CountReconnect();
+            SimamOtel.Flush();
+            yield return Until(() => server.Metrics.Count > 0);
+
+            Assert.That(server.Metrics.Single().ApiKey, Is.EqualTo("test-only"));
+            Assert.That(MetricsBody, Does.Contain("simam.unity.frame.duration"));
+            Assert.That(MetricsBody, Does.Contain("simam.unity.memory.used"));
+            Assert.That(MetricsBody, Does.Contain("simam.unity.memory.reserved"));
+            Assert.That(MetricsBody, Does.Contain("simam.unity.memory.managed.used"));
+            Assert.That(MetricsBody, Does.Match("connection\\.reconnects.*\"asInt\":\"2\""));
+        }
+
+        [UnityTest]
+        public IEnumerator Metrics_go_out_by_themselves()
+        {
+            SimamOtel.Start(settings);
+            yield return Until(() => server.Metrics.Count > 0);
+        }
+
+        [UnityTest]
+        public IEnumerator Metrics_can_be_turned_off()
+        {
+            settings.SendMetrics = false;
+            SimamOtel.Start(settings);
+            yield return null;
+            SimamOtel.CountReconnect();
+            SimamOtel.StartSpan("x").End();
+            SimamOtel.Flush();
+            yield return Until(() => server.Exports.Count > 0);
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            Assert.That(server.Metrics, Is.Empty);
+        }
+
+        [Test]
+        public void The_time_spent_paused_is_not_a_frame()
+        {
+            SimamOtel.Start(settings);
+            SimamOtel.Tick(4); // Began before telemetry did.
+            SimamOtel.Tick(0.01f);
+            SimamOtel.OnPaused(true);
+            SimamOtel.OnPaused(false);
+            SimamOtel.Tick(600);
+            SimamOtel.Tick(0.01f);
+
+            Assert.That(SimamOtel.Metrics.FrameDuration.Count, Is.EqualTo(2));
+            Assert.That(SimamOtel.Metrics.FrameDuration.Max, Is.LessThan(1));
+        }
+
+        private string MetricsBody => string.Concat(server.Metrics.Select(e => e.Body));
 
         private string Body => string.Concat(server.Exports.Select(e => e.Body));
 

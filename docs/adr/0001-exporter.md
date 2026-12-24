@@ -58,7 +58,9 @@ Option 3.
   - full URLs reduced to scheme, host and path;
   - `service.instance.id` is a random UUID generated for each session.
 
-  Device model and XR runtime need an explicit opt-in. See NEXT.md.
+  The device model and the XR display need an explicit opt-in.
+- **Metrics are cumulative and never queued** (slice 3). Each export carries the totals since the start, so a failed one
+  is dropped and the next makes it good. The dashboard accepts them as protobuf and as JSON.
 
 ## Consequences
 

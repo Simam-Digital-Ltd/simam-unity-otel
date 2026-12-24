@@ -15,25 +15,115 @@ namespace Simam.Otel
         public byte[] EncodeTraces(OtelResource resource, IReadOnlyList<SpanData> spans)
         {
             writer.Reset();
-
             var resourceSpans = writer.BeginMessage(1); // ExportTraceServiceRequest.resource_spans
-
-            var resourceStart = writer.BeginMessage(1); // ResourceSpans.resource
-            WriteAttributes(1, resource.Attributes);
-            writer.EndMessage(resourceStart);
-
+            WriteResource(resource);
             var scopeSpans = writer.BeginMessage(2); // ResourceSpans.scope_spans
-
-            var scope = writer.BeginMessage(1); // ScopeSpans.scope
-            writer.WriteString(1, OtelResource.SdkName);
-            writer.WriteString(2, OtelResource.SdkVersion);
-            writer.EndMessage(scope);
+            WriteScope();
 
             for (var i = 0; i < spans.Count; i++) WriteSpan(spans[i]);
 
             writer.EndMessage(scopeSpans);
             writer.EndMessage(resourceSpans);
             return writer.ToArray();
+        }
+
+        public byte[] EncodeMetrics(OtelResource resource, IReadOnlyList<Metric> metrics, ulong timeUnixNano)
+        {
+            writer.Reset();
+            var resourceMetrics = writer.BeginMessage(1); // ExportMetricsServiceRequest.resource_metrics
+            WriteResource(resource);
+            var scopeMetrics = writer.BeginMessage(2); // ResourceMetrics.scope_metrics
+            WriteScope();
+
+            for (var i = 0; i < metrics.Count; i++)
+            {
+                if (metrics[i].HasData) WriteMetric(metrics[i], timeUnixNano);
+            }
+
+            writer.EndMessage(scopeMetrics);
+            writer.EndMessage(resourceMetrics);
+            return writer.ToArray();
+        }
+
+        // Field 1 of both ResourceSpans and ResourceMetrics.
+        private void WriteResource(OtelResource resource)
+        {
+            var start = writer.BeginMessage(1);
+            WriteAttributes(1, resource.Attributes);
+            writer.EndMessage(start);
+        }
+
+        // Field 1 of both ScopeSpans and ScopeMetrics.
+        private void WriteScope()
+        {
+            var start = writer.BeginMessage(1);
+            writer.WriteString(1, OtelResource.SdkName);
+            writer.WriteString(2, OtelResource.SdkVersion);
+            writer.EndMessage(start);
+        }
+
+        private void WriteMetric(Metric metric, ulong time)
+        {
+            const int Cumulative = 2;
+
+            var start = writer.BeginMessage(2); // ScopeMetrics.metrics
+            writer.WriteString(1, metric.Name);
+            writer.WriteString(2, metric.Description);
+            writer.WriteString(3, metric.Unit);
+
+            switch (metric)
+            {
+                case Counter counter:
+                    var sum = writer.BeginMessage(7); // Metric.sum
+                    WriteNumberPoint(metric.StartUnixNano, time, counter.Value);
+                    writer.WriteEnum(2, Cumulative);
+                    writer.WriteInt64Always(3, 1); // is_monotonic
+                    writer.EndMessage(sum);
+                    break;
+                case Gauge gauge:
+                    var latest = writer.BeginMessage(5); // Metric.gauge
+                    WriteNumberPoint(0, time, gauge.Value);
+                    writer.EndMessage(latest);
+                    break;
+                case Histogram histogram:
+                    var buckets = writer.BeginMessage(9); // Metric.histogram
+                    WriteHistogramPoint(histogram, time);
+                    writer.WriteEnum(2, Cumulative);
+                    writer.EndMessage(buckets);
+                    break;
+            }
+
+            writer.EndMessage(start);
+        }
+
+        private void WriteNumberPoint(ulong startTime, ulong time, long value)
+        {
+            var point = writer.BeginMessage(1); // data_points
+            writer.WriteFixed64(2, startTime);
+            writer.WriteFixed64(3, time);
+            writer.WriteFixed64Always(6, (ulong)value); // as_int
+            writer.EndMessage(point);
+        }
+
+        private void WriteHistogramPoint(Histogram histogram, ulong time)
+        {
+            var point = writer.BeginMessage(1); // Histogram.data_points
+            writer.WriteFixed64(2, histogram.StartUnixNano);
+            writer.WriteFixed64(3, time);
+            writer.WriteFixed64(4, histogram.Count);
+            writer.WriteDoubleAlways(5, histogram.Sum);
+
+            var counts = histogram.BucketCounts;
+            writer.BeginPackedFixed64(6, counts.Count);
+            for (var i = 0; i < counts.Count; i++) writer.WritePackedItem(counts[i]);
+
+            var bounds = histogram.Bounds;
+            writer.BeginPackedFixed64(7, bounds.Count);
+            for (var i = 0; i < bounds.Count; i++) writer.WritePackedItem(bounds[i]);
+
+            writer.WriteDoubleAlways(11, histogram.Min);
+            writer.WriteDoubleAlways(12, histogram.Max);
+            writer.EndMessage(point);
         }
 
         private void WriteSpan(SpanData span)

@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
-/// <summary>Sends one trace from a real build: root span, scene load, marker and an API call. Logs the trace id.</summary>
+/// <summary>Sends one trace and one set of metrics from a real build. Logs the trace id.</summary>
 public sealed class SmokeRun : MonoBehaviour
 {
     private IEnumerator Start()
@@ -44,6 +44,7 @@ public sealed class SmokeRun : MonoBehaviour
         }
 
         root.End();
+        SimamOtel.CountReconnect();
         SimamOtel.Flush();
         yield return new WaitForSecondsRealtime(2);
         Debug.Log("SMOKE trace " + root.Context.TraceId + " dropped " + SimamOtel.DroppedSpans);

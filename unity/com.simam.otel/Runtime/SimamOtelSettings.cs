@@ -16,7 +16,7 @@ namespace Simam.Otel
     [CreateAssetMenu(fileName = "SimamOtelSettings", menuName = "Simam/OpenTelemetry Settings")]
     public sealed class SimamOtelSettings : ScriptableObject
     {
-        [Tooltip("The collector's OTLP/HTTP address. /v1/traces is added for you.")]
+        [Tooltip("The collector's OTLP/HTTP address. /v1/traces and /v1/metrics are added for you.")]
         [SerializeField] private string endpoint = "http://localhost:18720";
 
         [Tooltip("Sent with every export. Anything saved here can be read by anyone who has the build.")]
@@ -34,8 +34,14 @@ namespace Simam.Otel
 
         [SerializeField] private OtlpEncoding encoding = OtlpEncoding.Protobuf;
 
+        [Tooltip("Frame times, dropped frames, memory and reconnects, every 10 seconds.")]
+        [SerializeField] private bool sendMetrics = true;
+
         [Tooltip("Off by default. Adds scene names and Addressables keys, which can reveal what the player is doing.")]
         [SerializeField] private bool recordContentNames;
+
+        [Tooltip("Off by default. Adds the device model, and which XR display is running. Never a device id.")]
+        [SerializeField] private bool recordDeviceModel;
 
         public string Endpoint { get => endpoint; set => endpoint = value; }
 
@@ -47,8 +53,16 @@ namespace Simam.Otel
 
         public OtlpEncoding Encoding { get => encoding; set => encoding = value; }
 
+        /// <summary>Frame times, dropped frames, memory and reconnects.</summary>
+        public bool SendMetrics { get => sendMetrics; set => sendMetrics = value; }
+
         /// <summary>Opt-in: adds scene names and Addressables keys to spans.</summary>
         public bool RecordContentNames { get => recordContentNames; set => recordContentNames = value; }
+
+        /// <summary>
+        /// Opt-in: adds the device model and the XR display in use. Read when telemetry starts, so start the headset first.
+        /// </summary>
+        public bool RecordDeviceModel { get => recordDeviceModel; set => recordDeviceModel = value; }
 
         public IReadOnlyList<Header> Headers => headers;
 

@@ -17,13 +17,7 @@ namespace Simam.Otel
         public byte[] EncodeTraces(OtelResource resource, IReadOnlyList<SpanData> spans)
         {
             json.Clear();
-            json.Append("{\"resourceSpans\":[{\"resource\":{");
-            WriteAttributes(resource.Attributes);
-            json.Append("},\"scopeSpans\":[{\"scope\":{\"name\":");
-            WriteText(OtelResource.SdkName);
-            json.Append(",\"version\":");
-            WriteText(OtelResource.SdkVersion);
-            json.Append("},\"spans\":[");
+            WriteOpening(resource, "resourceSpans", "scopeSpans", "spans");
             for (var i = 0; i < spans.Count; i++)
             {
                 if (i > 0) json.Append(',');
@@ -32,6 +26,96 @@ namespace Simam.Otel
 
             json.Append("]}]}]}");
             return Encoding.UTF8.GetBytes(json.ToString());
+        }
+
+        public byte[] EncodeMetrics(OtelResource resource, IReadOnlyList<Metric> metrics, ulong timeUnixNano)
+        {
+            json.Clear();
+            WriteOpening(resource, "resourceMetrics", "scopeMetrics", "metrics");
+            var first = true;
+            for (var i = 0; i < metrics.Count; i++)
+            {
+                if (!metrics[i].HasData) continue;
+                if (!first) json.Append(',');
+                first = false;
+                WriteMetric(metrics[i], timeUnixNano);
+            }
+
+            json.Append("]}]}]}");
+            return Encoding.UTF8.GetBytes(json.ToString());
+        }
+
+        private void WriteOpening(OtelResource resource, string resourceItems, string scopeItems, string items)
+        {
+            json.Append("{\"").Append(resourceItems).Append("\":[{\"resource\":{");
+            WriteAttributes(resource.Attributes);
+            json.Append("},\"").Append(scopeItems).Append("\":[{\"scope\":{\"name\":");
+            WriteText(OtelResource.SdkName);
+            json.Append(",\"version\":");
+            WriteText(OtelResource.SdkVersion);
+            json.Append("},\"").Append(items).Append("\":[");
+        }
+
+        private void WriteMetric(Metric metric, ulong time)
+        {
+            const string Cumulative = "\"aggregationTemporality\":2";
+
+            json.Append("{\"name\":");
+            WriteText(metric.Name);
+            json.Append(",\"description\":");
+            WriteText(metric.Description ?? string.Empty);
+            json.Append(",\"unit\":");
+            WriteText(metric.Unit ?? string.Empty);
+
+            switch (metric)
+            {
+                case Counter counter:
+                    json.Append(",\"sum\":{").Append(Cumulative).Append(",\"isMonotonic\":true,\"dataPoints\":[{\"startTimeUnixNano\":\"");
+                    json.Append(metric.StartUnixNano).Append("\",\"timeUnixNano\":\"").Append(time);
+                    json.Append("\",\"asInt\":\"").Append(counter.Value).Append("\"}]}");
+                    break;
+                case Gauge gauge:
+                    json.Append(",\"gauge\":{\"dataPoints\":[{\"timeUnixNano\":\"").Append(time);
+                    json.Append("\",\"asInt\":\"").Append(gauge.Value).Append("\"}]}");
+                    break;
+                case Histogram histogram:
+                    json.Append(",\"histogram\":{").Append(Cumulative).Append(",\"dataPoints\":[");
+                    WriteHistogramPoint(histogram, time);
+                    json.Append("]}");
+                    break;
+            }
+
+            json.Append('}');
+        }
+
+        private void WriteHistogramPoint(Histogram histogram, ulong time)
+        {
+            json.Append("{\"startTimeUnixNano\":\"").Append(histogram.StartUnixNano);
+            json.Append("\",\"timeUnixNano\":\"").Append(time);
+            json.Append("\",\"count\":\"").Append(histogram.Count).Append("\",\"sum\":");
+            WriteDouble(histogram.Sum);
+            json.Append(",\"min\":");
+            WriteDouble(histogram.Min);
+            json.Append(",\"max\":");
+            WriteDouble(histogram.Max);
+
+            json.Append(",\"bucketCounts\":[");
+            var counts = histogram.BucketCounts;
+            for (var i = 0; i < counts.Count; i++)
+            {
+                if (i > 0) json.Append(',');
+                json.Append('"').Append(counts[i]).Append('"');
+            }
+
+            json.Append("],\"explicitBounds\":[");
+            var bounds = histogram.Bounds;
+            for (var i = 0; i < bounds.Count; i++)
+            {
+                if (i > 0) json.Append(',');
+                WriteDouble(bounds[i]);
+            }
+
+            json.Append("]}");
         }
 
         private void WriteSpan(SpanData span)

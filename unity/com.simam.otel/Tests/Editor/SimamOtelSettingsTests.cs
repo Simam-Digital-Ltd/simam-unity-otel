@@ -17,6 +17,7 @@ namespace Simam.Otel.Editor.Tests
         public void Every_opt_in_is_off_by_default()
         {
             Assert.That(settings.RecordContentNames, Is.False);
+            Assert.That(settings.RecordDeviceModel, Is.False);
             Assert.That(settings.Headers, Is.Empty);
         }
 

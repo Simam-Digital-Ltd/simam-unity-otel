@@ -76,8 +76,11 @@ From the semantic conventions:
     own name.
   - `os.type`, `os.name` and `os.version` describe the OS.
   ([resource](https://opentelemetry.io/docs/specs/semconv/resource/), [service](https://opentelemetry.io/docs/specs/semconv/resource/service/), [os](https://opentelemetry.io/docs/specs/semconv/resource/os/))
-- We did not read the `device.*` page. Before slice 3 uses any device attribute, check
-  [the device page](https://opentelemetry.io/docs/specs/semconv/registry/attributes/device/) for its privacy notes.
+- `device.*` has moved to the
+  [client-side conventions](https://github.com/open-telemetry/semantic-conventions-client-side) (read 24 Dec 2026).
+  `device.model.identifier` is still the model; `device.id` carries a privacy warning, and we never send it.
+- Neither set of conventions has metrics for frame time, dropped frames or a game engine's memory, so ours are named
+  `simam.unity.*`. Metric rules we follow: base units (`s`, `By`, `{frame}`) and no unit in the name.
 
 ## 4. The receiving end: the Aspire dashboard
 
@@ -115,7 +118,7 @@ Aspire 17 dashboard accepts both.
 | Where | Package | Why | Status |
 |---|---|---|---|
 | Unity, optional | `com.unity.addressables` | Asset-load spans (slice 2). Compiled in only when present, through `versionDefines`. | Not added. Tested on 22 Dec 2026 with 2.9.1, in a scratch copy |
-| Unity, optional | `com.unity.xr.management` | XR display and dropped-frame stats (slice 3). Compiled in only when present. | Not added |
+| Unity, optional | `com.unity.xr.management` | Not needed after all: slice 3 uses Unity's built-in XR module. | Not added |
 | Unity, tests | `com.unity.test-framework` | Unity-side play-mode tests. Usually already in a project. | Not added |
 | .NET sample | `OpenTelemetry.*` 1.21.0 and `Aspire.Hosting.*` 17.0.0 | ServiceDefaults and AppHost. **Already in the local NuGet cache**, so nothing new is downloaded. 1.22.0 is out; moving to it is a deliberate bump. | Used from cache |
 | .NET tests | `Google.Protobuf` and the OTLP proto files | Decode golden payloads in `Simam.UnityOtel.Core.Tests` (slice 1). | **Approved 22 Dec 2026, test project only.** Added: 3.36.2, from the cache |

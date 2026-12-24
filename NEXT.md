@@ -34,21 +34,24 @@ Each slice below is one commit (or a short series) that leaves the build green.
   - whether the last batch gets out when a player quits.
 - Sampling is done here too (a ratio for new traces; children follow their parent).
 
-## Slice 3: metrics and XR resource attributes
+## Slice 3: metrics and XR resource attributes (done 24 Dec 2026)
 
-- Metrics:
-  - frame time histogram and dropped-frame counter (`FrameTimingManager`; XR display stats behind `SIMAM_OTEL_XR`);
-  - memory gauges (`Profiler.GetTotalAllocatedMemoryLong` and others);
-  - a reconnect counter.
-
-  Encode them as OTLP metrics (`/v1/metrics`).
-- Resource:
-  - `service.*`, plus `service.instance.id` as a random UUID for each session;
-  - `os.type`, `os.name`, `os.version`;
-  - `telemetry.sdk.*` as `simam.unity.otel`.
-- XR device info is **opt-in**: headset model and XR runtime/loader. Read the semconv `device.*` page first.
-  `device.id` is never sent, even when opted in.
-- Tests prove every opt-in is off by default.
+- Metrics every 10 seconds to `/v1/metrics`: frame time histogram, dropped frames, memory and reconnects
+  (`SimamOtel.CountReconnect()`). They are cumulative, so a lost export is made good by the next one and nothing is
+  queued. The names are in `MetricNames`; OpenTelemetry has no conventions for these.
+- Changed from the plan:
+  - frame time comes from `Time.unscaledDeltaTime`, not `FrameTimingManager`, which needs a Player Setting. So it says
+    how long a frame took, not whether the CPU or the GPU was slow;
+  - memory comes from `ProfilerRecorder` counters, which work in release builds;
+  - `SIMAM_OTEL_XR` now follows Unity's built-in XR module, so XR Plug-in Management isn't needed.
+- `os.type`, `os.name` and `os.version` are always sent, without the build number. The device model and the XR display
+  in use are opt-in (`RecordDeviceModel`). A device id is never sent.
+- Proven in an IL2CPP web build with stripping on High: the Aspire dashboard took the metrics as protobuf and as JSON,
+  and shows all six. Tests: 25 play mode, 6 edit mode, plus 3 for Addressables in a scratch copy.
+- Not checked yet:
+  - anything on a headset: the XR code compiles, but its refresh rate, dropped-frame count and display name have never
+    run;
+  - a browser that slows a background page to a few frames a second (rather than one) makes those count as dropped.
 
 ## Slice 4: the .NET side shows one trace
 

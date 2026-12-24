@@ -19,8 +19,8 @@
             "define": "SIMAM_OTEL_ADDRESSABLES"
         },
         {
-            "name": "com.unity.xr.management",
-            "expression": "4.0.0",
+            "name": "com.unity.modules.xr",
+            "expression": "1.0.0",
             "define": "SIMAM_OTEL_XR"
         }
     ],

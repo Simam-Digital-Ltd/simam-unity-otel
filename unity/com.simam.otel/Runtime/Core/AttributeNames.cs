@@ -14,6 +14,16 @@ namespace Simam.Otel
         public const string TelemetrySdkLanguage = "telemetry.sdk.language";
         public const string TelemetrySdkVersion = "telemetry.sdk.version";
 
+        public const string OsType = "os.type";
+        public const string OsName = "os.name";
+        public const string OsVersion = "os.version";
+
+        /// <summary>Opt-in: only sent when <c>RecordDeviceModel</c> is on. <c>device.id</c> is never sent.</summary>
+        public const string DeviceModel = "device.model.identifier";
+
+        /// <summary>Opt-in: only sent when <c>RecordDeviceModel</c> is on.</summary>
+        public const string XrDisplay = "simam.unity.xr.display";
+
         public const string HttpRequestMethod = "http.request.method";
         public const string HttpRequestMethodOriginal = "http.request.method_original";
         public const string HttpResponseStatusCode = "http.response.status_code";

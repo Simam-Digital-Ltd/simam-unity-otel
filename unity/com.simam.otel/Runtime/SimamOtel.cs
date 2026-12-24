@@ -19,6 +19,8 @@ namespace Simam.Otel
         private static SimamOtelRunner runner;
         private static MonotonicClock clock;
         private static SpanExporter exporter;
+        private static MetricExporter metricExporter;
+        private static UnityMetrics metrics;
         private static bool recordContentNames;
 
         public static bool IsRunning => Tracer != null;
@@ -27,6 +29,8 @@ namespace Simam.Otel
         public static long DroppedSpans => exporter?.DroppedCount ?? 0;
 
         internal static Tracer Tracer { get; private set; }
+
+        internal static UnityMetrics Metrics => metrics;
 
         internal static bool RecordContentNames => recordContentNames;
 
@@ -38,18 +42,32 @@ namespace Simam.Otel
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
             if (!Application.isPlaying) throw new InvalidOperationException("Telemetry can only start in play mode or a player.");
-            var url = OtlpEndpoint.Traces(settings.Endpoint);
+            var tracesUrl = OtlpEndpoint.Traces(settings.Endpoint);
             Stop();
 
             var resource = OtelResource.Create(
                 string.IsNullOrWhiteSpace(settings.ServiceName) ? Application.productName : settings.ServiceName,
                 string.IsNullOrWhiteSpace(settings.ServiceVersion) ? Application.version : settings.ServiceVersion);
+            resource.SetOperatingSystem(SystemInfo.operatingSystem);
+            if (settings.RecordDeviceModel) AddDeviceModel(resource);
+
             var encoder = settings.Encoding == OtlpEncoding.Json ? (IOtlpEncoder)new OtlpJsonEncoder() : new OtlpProtobufEncoder();
             var time = new MonotonicClock(DateTimeOffset.UtcNow, Stopwatch.GetTimestamp, Stopwatch.Frequency);
 
+            var retryPolicy = new RetryPolicy();
+            var warnings = new ExportWarnings(message => Debug.LogWarning("[Simam.Otel] " + message));
+
             clock = time;
-            exporter = new SpanExporter(encoder, resource, new UnityWebTransport(url, settings.Headers), new RetryPolicy(),
-                () => time.UtcNow, message => Debug.LogWarning("[Simam.Otel] " + message));
+            exporter = new SpanExporter(encoder, resource, new UnityWebTransport(tracesUrl, settings.Headers), retryPolicy,
+                () => time.UtcNow, warnings);
+            if (settings.SendMetrics)
+            {
+                var transport = new UnityWebTransport(OtlpEndpoint.Metrics(settings.Endpoint), settings.Headers);
+                metrics = new UnityMetrics(time.NowUnixNano);
+                metricExporter = new MetricExporter(encoder, resource, transport, retryPolicy, () => time.UtcNow, warnings,
+                    metrics.All, metrics.TakeReadings);
+            }
+
             Tracer = new Tracer(() => time.NowUnixNano, settings.SamplingRatio, OnSpanEnded);
             recordContentNames = settings.RecordContentNames;
 
@@ -62,18 +80,28 @@ namespace Simam.Otel
         {
             if (!IsRunning) return;
 
-            exporter.Flush();
+            Flush();
             SceneManager.sceneLoaded -= OnSceneLoaded;
             PendingScenes.Clear();
             Tracer = null;
             exporter = null;
             clock = null;
+            metricExporter = null;
+            metrics?.Dispose();
+            metrics = null;
             if (runner != null) Object.Destroy(runner.gameObject);
             runner = null;
         }
 
         /// <summary>Sends everything now, without waiting for the collector to answer.</summary>
-        public static void Flush() => exporter?.Flush();
+        public static void Flush()
+        {
+            exporter?.Flush();
+            metricExporter?.Flush();
+        }
+
+        /// <summary>Call this when your game gets its connection to a server back.</summary>
+        public static void CountReconnect() => metrics?.Reconnects.Add(1);
 
         /// <summary>Starts a span. Without a <paramref name="parent"/> it begins a new trace.</summary>
         public static Span StartSpan(string name, Span parent = null) =>
@@ -114,12 +142,23 @@ namespace Simam.Otel
 
         internal static TraceParent ContextOf(Span span) => span?.Context ?? default;
 
-        internal static void Tick() => exporter?.Tick();
+        internal static void Tick(float frameSeconds)
+        {
+            metrics?.OnFrame(frameSeconds);
+            exporter?.Tick();
+            metricExporter?.Tick();
+        }
 
         internal static void OnPaused(bool paused)
         {
-            if (paused) Flush();
-            else clock?.CatchUp(DateTimeOffset.UtcNow);
+            if (paused)
+            {
+                Flush();
+                return;
+            }
+
+            clock?.CatchUp(DateTimeOffset.UtcNow);
+            metrics?.SkipNextFrame();
         }
 
         // Statics survive entering play mode when domain reload is off.
@@ -131,9 +170,23 @@ namespace Simam.Otel
             Tracer = null;
             exporter = null;
             clock = null;
+            metricExporter = null;
+            metrics?.Dispose();
+            metrics = null;
             runner = null;
             recordContentNames = false;
             SpanEnded = null;
+        }
+
+        private static void AddDeviceModel(OtelResource resource)
+        {
+            resource.Attributes.Set(AttributeNames.DeviceModel, SystemInfo.deviceModel);
+#if SIMAM_OTEL_XR
+            if (XrDisplay.TryGetRunning(out var display))
+            {
+                resource.Attributes.Set(AttributeNames.XrDisplay, display.subsystemDescriptor.id);
+            }
+#endif
         }
 
         private static void OnSpanEnded(SpanData span)

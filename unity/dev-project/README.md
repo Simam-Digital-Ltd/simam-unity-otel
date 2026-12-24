@@ -4,9 +4,9 @@ An empty Unity project for compiling and testing `com.simam.otel`. It uses only 
 opening it downloads nothing. Everything here is made up.
 
 - `Assets/Tests`: scene spans. They need scenes in the build settings, so they can't live in the package.
-- `Assets/AddressablesTests`: skipped unless Addressables is in the project. Last run on 22 Dec 2026 with 2.9.1, in a
+- `Assets/AddressablesTests`: skipped unless Addressables is in the project. Last run on 24 Dec 2026 with 2.9.1, in a
   scratch copy.
-- `Assets/Smoke`: sends one trace from a real build. It reads `smoke.json` from beside `index.html`
+- `Assets/Smoke`: sends one trace and a set of metrics from a real build. It reads `smoke.json` from beside `index.html`
   (`endpoint`, `key`, `api`, `json`), so no key is ever inside a build.
 
 Run from this folder, with the path to your Unity 6 editor in `$unity`. Close the project in the editor first.

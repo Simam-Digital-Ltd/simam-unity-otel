@@ -72,9 +72,26 @@ namespace Simam.Otel
         public void WriteFixed64Always(int field, ulong value)
         {
             WriteTag(field, Fixed64);
+            WritePackedItem(value);
+        }
+
+        public void WriteDoubleAlways(int field, double value) =>
+            WriteFixed64Always(field, (ulong)BitConverter.DoubleToInt64Bits(value));
+
+        /// <summary>Starts a packed list of 8-byte numbers. Follow with <paramref name="count"/> items.</summary>
+        public void BeginPackedFixed64(int field, int count)
+        {
+            WriteTag(field, LengthDelimited);
+            WriteVarint((ulong)count * 8);
+        }
+
+        public void WritePackedItem(ulong value)
+        {
             Reserve(8);
             for (var i = 0; i < 8; i++) buffer[position++] = (byte)(value >> (8 * i));
         }
+
+        public void WritePackedItem(double value) => WritePackedItem((ulong)BitConverter.DoubleToInt64Bits(value));
 
         public void WriteId(int field, TraceId id)
         {

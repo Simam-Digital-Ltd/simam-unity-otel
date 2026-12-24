@@ -12,6 +12,11 @@ public class OtlpEndpointTests
     public void Adds_the_traces_path(string endpoint, string expected) => OtlpEndpoint.Traces(endpoint).ShouldBe(expected);
 
     [Theory]
+    [InlineData("http://localhost:18720/", "http://localhost:18720/v1/metrics")]
+    [InlineData("https://collector.example.test/otlp/v1/traces", "https://collector.example.test/otlp/v1/metrics")]
+    public void Adds_the_metrics_path(string endpoint, string expected) => OtlpEndpoint.Metrics(endpoint).ShouldBe(expected);
+
+    [Theory]
     [InlineData("")]
     [InlineData(null)]
     [InlineData("localhost:18720")]

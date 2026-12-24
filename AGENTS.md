@@ -44,15 +44,16 @@ step.
 - **No OpenTelemetry .NET SDK, Google.Protobuf or DiagnosticSource inside Unity** ([ADR 0001](docs/adr/0001-exporter.md)).
   The OTLP protobuf is written by hand. Tests decode payloads with the official OTLP types.
 - **Optional Unity packages are compiled in only through `versionDefines`:**
-  - `SIMAM_OTEL_ADDRESSABLES` and `SIMAM_OTEL_XR`;
+  - `SIMAM_OTEL_ADDRESSABLES` (Addressables) and `SIMAM_OTEL_XR` (Unity's built-in XR module);
   - `package.json` depends only on modules built into Unity, never on a package that has to be downloaded.
-- **Attribute names come from one constants file.** Each one is checked against the OpenTelemetry semantic conventions
-  pages. `telemetry.sdk.name` is `simam.unity.otel`, never `opentelemetry`, which is reserved.
+- **Attribute names come from `AttributeNames`, metric names from `MetricNames`.** Each one is checked against
+  the OpenTelemetry semantic conventions pages. `telemetry.sdk.name` is `simam.unity.otel`, never `opentelemetry`, which is reserved.
 
 ## Rules that are not negotiable
 
 1. **Privacy by default.** Never send any of the following unless a setting the developer turns on allows it:
-   - a device identifier (`SystemInfo.deviceUniqueIdentifier`, `device.id`);
+   - a device identifier (`SystemInfo.deviceUniqueIdentifier`, `device.id`): these two are never sent, opted in or not;
+   - the device model or headset;
    - a user name, or user or scene content, which includes scene names and asset keys;
    - query strings, URL fragments, or URLs that aren't http(s) (a file path can hold a user name).
 

@@ -8,5 +8,5 @@ hand-written encoder produces.
 To regenerate, run this from the `Protos` folder with `protoc`:
 
 ```
-protoc -I. --csharp_out=../Generated --csharp_opt=base_namespace=OpenTelemetry.Proto,internal_access opentelemetry/proto/common/v1/common.proto opentelemetry/proto/resource/v1/resource.proto opentelemetry/proto/trace/v1/trace.proto opentelemetry/proto/collector/trace/v1/trace_service.proto
+protoc -I. --csharp_out=../Generated --csharp_opt=base_namespace=OpenTelemetry.Proto,internal_access opentelemetry/proto/common/v1/common.proto opentelemetry/proto/resource/v1/resource.proto opentelemetry/proto/trace/v1/trace.proto opentelemetry/proto/collector/trace/v1/trace_service.proto opentelemetry/proto/metrics/v1/metrics.proto opentelemetry/proto/collector/metrics/v1/metrics_service.proto
 ```

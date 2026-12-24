@@ -19,27 +19,26 @@ namespace Simam.Otel
 
         private readonly BatchQueue<SpanData> queue = new BatchQueue<SpanData>(QueueCapacity);
         private readonly List<Batch> waiting = new List<Batch>();
-        private readonly HashSet<int> warnedAbout = new HashSet<int>();
         private readonly IOtlpEncoder encoder;
         private readonly OtelResource resource;
         private readonly IExportTransport transport;
         private readonly RetryPolicy retryPolicy;
         private readonly Func<DateTimeOffset> now;
-        private readonly Action<string> warn;
+        private readonly ExportWarnings warnings;
 
         private DateTimeOffset nextExport;
         private int inFlight;
         private long droppedAfterSending;
 
         public SpanExporter(IOtlpEncoder encoder, OtelResource resource, IExportTransport transport,
-            RetryPolicy retryPolicy, Func<DateTimeOffset> now, Action<string> warn)
+            RetryPolicy retryPolicy, Func<DateTimeOffset> now, ExportWarnings warnings)
         {
             this.encoder = encoder ?? throw new ArgumentNullException(nameof(encoder));
             this.resource = resource ?? throw new ArgumentNullException(nameof(resource));
             this.transport = transport ?? throw new ArgumentNullException(nameof(transport));
             this.retryPolicy = retryPolicy ?? throw new ArgumentNullException(nameof(retryPolicy));
             this.now = now ?? throw new ArgumentNullException(nameof(now));
-            this.warn = warn ?? throw new ArgumentNullException(nameof(warn));
+            this.warnings = warnings ?? throw new ArgumentNullException(nameof(warnings));
             nextExport = now() + Interval;
         }
 
@@ -100,7 +99,7 @@ namespace Simam.Otel
             if (!retryPolicy.TryGetDelay(result.StatusCode, result.RetryAfter, batch.Attempts, now(), out var delay))
             {
                 Drop(batch);
-                WarnOnce(result.StatusCode);
+                warnings.Failed(result.StatusCode);
                 return;
             }
 
@@ -115,28 +114,6 @@ namespace Simam.Otel
         }
 
         private void Drop(Batch batch) => droppedAfterSending += batch.SpanCount;
-
-        private void WarnOnce(int statusCode)
-        {
-            if (!warnedAbout.Add(statusCode)) return;
-
-            if (statusCode == RetryPolicy.NoResponse)
-            {
-                warn("The collector didn't answer, so some spans were dropped. Check the endpoint and that the collector is running.");
-            }
-            else if (statusCode == ExportResult.NotSent)
-            {
-                warn("The spans couldn't be sent. If the endpoint starts with http://, check that Player Settings allows HTTP.");
-            }
-            else if (statusCode == 401 || statusCode == 403)
-            {
-                warn("The collector refused the spans (HTTP " + statusCode + "). Check the API key header in the settings.");
-            }
-            else
-            {
-                warn("The collector wouldn't take the spans (HTTP " + statusCode + "), so some were dropped.");
-            }
-        }
 
         private sealed class Batch
         {

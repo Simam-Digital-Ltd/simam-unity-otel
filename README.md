@@ -5,8 +5,8 @@ the .NET Aspire dashboard. Web requests from the client carry a W3C `traceparent
 scene loads, asset loads and taps line up, in one trace, with the ASP.NET Core API spans behind them.
 
 **Status: early.** Spans work from Unity: scene loads, web requests, Addressables and your own markers. An IL2CPP web
-build and the sample API show up as one trace in the Aspire dashboard. Metrics and XR details are next; see
-[NEXT.md](NEXT.md).
+build and the sample API show up as one trace in the Aspire dashboard. Frame, memory and reconnect
+metrics work too. It hasn't run on a headset yet.
 
 The plan is in [NEXT.md](NEXT.md).
 

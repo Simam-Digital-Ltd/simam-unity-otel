@@ -28,6 +28,9 @@ namespace Simam.Otel.Tests
         /// <summary>Every export received.</summary>
         public ConcurrentQueue<Received> Exports { get; } = new ConcurrentQueue<Received>();
 
+        /// <summary>Every metrics export received.</summary>
+        public ConcurrentQueue<Received> Metrics { get; } = new ConcurrentQueue<Received>();
+
         /// <summary>Every other request received.</summary>
         public ConcurrentQueue<Received> Calls { get; } = new ConcurrentQueue<Received>();
 
@@ -54,7 +57,7 @@ namespace Simam.Otel.Tests
                 {
                     var received = new Received(path, reader.ReadToEnd(), context.Request.ContentType,
                         context.Request.Headers["traceparent"], context.Request.Headers["x-otlp-api-key"]);
-                    (path == "/v1/traces" ? Exports : Calls).Enqueue(received);
+                    (path == "/v1/traces" ? Exports : path == "/v1/metrics" ? Metrics : Calls).Enqueue(received);
                 }
 
                 if (path == "/slow") Thread.Sleep(50);
