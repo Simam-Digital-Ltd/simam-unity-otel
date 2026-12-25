@@ -69,21 +69,33 @@ Each slice below is one commit (or a short series) that leaves the build green.
 - Proven on 25 Dec 2026: the sample ran in the Unity editor against the live AppHost, and the dashboard shows one trace
   of five spans, with each API span under the Unity request that caused it.
 
-## Slice 5: harden and package for release
+## Slice 5: harden and package for release (done 25 Dec 2026)
 
-- Gzip, partial-success answers, reporting how many spans were dropped, offline buffer
-  (in memory only).
-- Web build check: CORS through `Dashboard:Otlp:Cors:AllowedOrigins`, and no blocking waits.
-- `Documentation~` pages, `CHANGELOG`, version 0.1.0, a git URL install
-  (`...git?path=unity/com.simam.otel#v0.1.0`).
-- CI: a GitHub Actions workflow running `dotnet build`/`dotnet test`. A Unity test run waits until there's a licence
-  plan; no Editor installs here.
-- Decide with Junaid whether the repo goes public (it's private until he says yes).
+- While nothing answers, up to 2,048 spans wait in memory and go out when the collector is back. Partial successes are
+  counted and never resent. `SimamOtel.DroppedSpans` and the `simam.unity.span.dropped` metric say how many were lost.
+- Gzip is a setting, off by default: the Aspire 17.0.0 dashboard refuses it, against the OTLP rules. It works under IL2CPP.
+- A web build on one address sent traces and metrics to the dashboard and called the API on two others, as one trace.
+- Pages in `Documentation~`, the changelog and version 0.1.0. Installing by git URL works in an empty Unity project.
+- GitHub Actions builds and tests the .NET half on Linux. The Unity tests still run by hand: 30 play mode, 6 edit mode,
+  plus 3 for Addressables in a scratch copy.
+- Learned:
+  - under the AppHost, the web origin goes in `ASPIRE_DASHBOARD_CORS_ALLOWED_ORIGINS`; the other documented name did
+    nothing;
+  - quitting a Windows player lost the last span once in six tries, because Unity aborts the request. Call `Flush()` a
+    moment before quitting;
+  - a Windows player on Mono wouldn't start from this repository's folder, but did from a plain one.
+
+## Not checked yet
+
+- Anything on a headset, including the XR refresh rate, dropped-frame count and display name.
+- A 6000.0 editor, and IL2CPP outside the web. This PC has neither installed.
+- The sample README's steps by hand: saving a dashboard key and creating the settings asset.
+- Compression against a real OpenTelemetry Collector; only a small stand-in server has unpacked it.
 
 ## Open questions for Junaid
 
 - Should the package minimum stay at Unity `6000.0`, or must 2022.3 be supported?
-- The repo is private at `Simam-Digital-Ltd/simam-unity-otel`. Should it go public after slice 5?
+- The repo is private at `Simam-Digital-Ltd/simam-unity-otel`. Should it go public?
 
 ---
 
