@@ -63,10 +63,11 @@ Each slice below is one commit (or a short series) that leaves the build green.
 - Learned:
   - a plain build took Aspire's process launcher from the global 13.6.1 CLI. The AppHost project now points at the
     repo-local 17.0.0 one;
-  - on a busy PC that launcher can take about 50 seconds to start, so the test allows 90.
-- Not checked yet:
-  - the sample against the live dashboard, following its README step by step;
-  - the edit mode and Addressables tests weren't rerun in this slice; the package's runtime code didn't change.
+  - on a busy PC that launcher can take about 50 seconds to start, so the AppHost and the test allow 90;
+  - `dotnet aspire run` didn't start with the default `https` profile, because Unity's telemetry address is `http`. The
+    profile now allows that. Everything listens on localhost only.
+- Proven on 25 Dec 2026: the sample ran in the Unity editor against the live AppHost, and the dashboard shows one trace
+  of five spans, with each API span under the Unity request that caused it.
 
 ## Slice 5: harden and package for release
 
@@ -82,8 +83,7 @@ Each slice below is one commit (or a short series) that leaves the build green.
 ## Open questions for Junaid
 
 - Should the package minimum stay at Unity `6000.0`, or must 2022.3 be supported?
-- The repo isn't on GitHub yet. The active gh account can't see Simam-Digital-Ltd; see the report from the thread that
-  created this.
+- The repo is private at `Simam-Digital-Ltd/simam-unity-otel`. Should it go public after slice 5?
 
 ---
 
