@@ -12,8 +12,9 @@
     A plain build takes Aspire's process launcher from whichever `aspire` is on PATH, here 13.6.1. Use the repo-local
     CLI's own instead (`dotnet tool restore` puts it there), so tests run on the same version as `dotnet aspire run`.
   -->
-  <PropertyGroup Condition="'$(AspireCliPath)' == '' and '$(OS)' == 'Windows_NT'">
-    <RepoAspireCli>$(NuGetPackageRoot)aspire.cli.win-x64/17.0.0/tools/any/win-x64/aspire.exe</RepoAspireCli>
+  <PropertyGroup Condition="'$(AspireCliPath)' == ''">
+    <RepoAspireCli>$(NuGetPackageRoot)aspire.cli.$(NETCoreSdkPortableRuntimeIdentifier)/17.0.0/tools/any/$(NETCoreSdkPortableRuntimeIdentifier)/aspire</RepoAspireCli>
+    <RepoAspireCli Condition="'$(OS)' == 'Windows_NT'">$(RepoAspireCli).exe</RepoAspireCli>
     <AspireCliPath Condition="Exists('$(RepoAspireCli)')">$(RepoAspireCli)</AspireCliPath>
   </PropertyGroup>
   <ItemGroup>

@@ -55,6 +55,19 @@ public class MetricTests
     }
 
     [Fact]
+    public void A_counter_can_follow_a_total_kept_elsewhere()
+    {
+        var counter = new Counter("c", "{x}", "");
+        counter.RaiseTo(0);
+        counter.HasData.ShouldBeFalse();
+
+        counter.RaiseTo(4);
+        counter.RaiseTo(4);
+        counter.Value.ShouldBe(4);
+        counter.HasData.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Histogram_bounds_must_rise() =>
         Should.Throw<ArgumentException>(() => new Histogram("h", "s", "", [2, 2]));
 }

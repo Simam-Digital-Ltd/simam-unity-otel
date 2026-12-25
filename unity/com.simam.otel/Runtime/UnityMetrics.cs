@@ -17,12 +17,19 @@ namespace Simam.Otel
         private ProfilerRecorder usedRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Total Used Memory");
         private ProfilerRecorder reservedRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Total Reserved Memory");
 
+        private readonly Counter spansDropped = new Counter(MetricNames.SpansDropped, "{span}", "Spans that never reached the collector.");
+        private readonly Func<long> countDroppedSpans;
+
         private double targetFrameSeconds;
         private bool skipNextFrame = true;
 
-        public UnityMetrics(ulong startUnixNano)
+        public UnityMetrics(ulong startUnixNano, Func<long> countDroppedSpans)
         {
-            All = new Metric[] { frames.Duration, frames.Dropped, memoryUsed, memoryReserved, managedMemoryUsed, Reconnects };
+            this.countDroppedSpans = countDroppedSpans;
+            All = new Metric[]
+            {
+                frames.Duration, frames.Dropped, memoryUsed, memoryReserved, managedMemoryUsed, Reconnects, spansDropped,
+            };
             foreach (var metric in All) metric.StartUnixNano = startUnixNano;
             targetFrameSeconds = FindTargetFrameSeconds();
         }
@@ -59,6 +66,7 @@ namespace Simam.Otel
             SetIfKnown(memoryUsed, usedRecorder);
             SetIfKnown(memoryReserved, reservedRecorder);
             managedMemoryUsed.Set(GC.GetTotalMemory(false));
+            spansDropped.RaiseTo(countDroppedSpans());
         }
 
         public void Dispose()

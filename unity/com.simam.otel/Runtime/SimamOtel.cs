@@ -59,13 +59,14 @@ namespace Simam.Otel
 
             clock = time;
             exporter = new SpanExporter(encoder, resource, new UnityWebTransport(tracesUrl, settings.Headers), retryPolicy,
-                () => time.UtcNow, warnings);
+                () => time.UtcNow, warnings, settings.Compression);
             if (settings.SendMetrics)
             {
                 var transport = new UnityWebTransport(OtlpEndpoint.Metrics(settings.Endpoint), settings.Headers);
-                metrics = new UnityMetrics(time.NowUnixNano);
+                var spans = exporter;
+                metrics = new UnityMetrics(time.NowUnixNano, () => spans.DroppedCount);
                 metricExporter = new MetricExporter(encoder, resource, transport, retryPolicy, () => time.UtcNow, warnings,
-                    metrics.All, metrics.TakeReadings);
+                    metrics.All, metrics.TakeReadings, settings.Compression);
             }
 
             Tracer = new Tracer(() => time.NowUnixNano, settings.SamplingRatio, OnSpanEnded);

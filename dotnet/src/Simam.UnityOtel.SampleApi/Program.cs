@@ -6,9 +6,11 @@ using Simam.UnityOtel.SampleApi;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.AddWebClients();
 
 var app = builder.Build();
 
+app.UseCors();
 app.MapDefaultEndpoints();
 
 // Echoes the trace the request joined, so a client (or a smoke test) can check that propagation worked.

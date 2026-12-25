@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -34,6 +35,9 @@ namespace Simam.Otel.Tests
         /// <summary>Every other request received.</summary>
         public ConcurrentQueue<Received> Calls { get; } = new ConcurrentQueue<Received>();
 
+        /// <summary>The body to answer trace exports with.</summary>
+        public string TraceAnswer { get; set; } = "{}";
+
         public void Dispose() => listener.Close();
 
         private void Run()
@@ -53,15 +57,24 @@ namespace Simam.Otel.Tests
                 var path = context.Request.Url.AbsolutePath;
                 if (path == "/never") continue;
 
-                using (var reader = new StreamReader(context.Request.InputStream))
+                var zipped = context.Request.Headers["Content-Encoding"] == "gzip";
+                using (var reader = new StreamReader(zipped
+                    ? new GZipStream(context.Request.InputStream, CompressionMode.Decompress)
+                    : context.Request.InputStream))
                 {
                     var received = new Received(path, reader.ReadToEnd(), context.Request.ContentType,
-                        context.Request.Headers["traceparent"], context.Request.Headers["x-otlp-api-key"]);
+                        context.Request.Headers["traceparent"], context.Request.Headers["x-otlp-api-key"], zipped);
                     (path == "/v1/traces" ? Exports : path == "/v1/metrics" ? Metrics : Calls).Enqueue(received);
                 }
 
                 if (path == "/slow") Thread.Sleep(50);
                 context.Response.StatusCode = path == "/missing" ? 404 : 200;
+                if (path == "/v1/traces")
+                {
+                    var answer = System.Text.Encoding.UTF8.GetBytes(TraceAnswer);
+                    context.Response.OutputStream.Write(answer, 0, answer.Length);
+                }
+
                 context.Response.Close();
             }
         }
@@ -69,13 +82,14 @@ namespace Simam.Otel.Tests
 
     internal sealed class Received
     {
-        public Received(string path, string body, string contentType, string traceParent, string apiKey)
+        public Received(string path, string body, string contentType, string traceParent, string apiKey, bool zipped)
         {
             Path = path;
             Body = body;
             ContentType = contentType;
             TraceParent = traceParent;
             ApiKey = apiKey;
+            Zipped = zipped;
         }
 
         public string Path { get; }
@@ -87,5 +101,7 @@ namespace Simam.Otel.Tests
         public string TraceParent { get; }
 
         public string ApiKey { get; }
+
+        public bool Zipped { get; }
     }
 }

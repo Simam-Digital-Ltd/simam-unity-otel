@@ -45,6 +45,8 @@ namespace Simam.Otel
             return Encoding.UTF8.GetBytes(json.ToString());
         }
 
+        public PartialSuccess ReadPartialSuccess(byte[] response) => PartialSuccess.FromJson(response);
+
         private void WriteOpening(OtelResource resource, string resourceItems, string scopeItems, string items)
         {
             json.Append("{\"").Append(resourceItems).Append("\":[{\"resource\":{");

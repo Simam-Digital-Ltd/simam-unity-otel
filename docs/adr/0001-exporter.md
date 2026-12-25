@@ -84,6 +84,15 @@ Tested with Aspire 17.0.0, the `http` launch profile, and payloads from our own 
 | Where is OTLP/HTTP switched on? | `ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL` in `launchSettings.json` works. No `aspire.config.json` profile is needed. |
 | Do the traces join? | Yes: our root span, our client span and the API's server span appeared as one trace, through `traceparent`. |
 
+## What changed when hardening (slice 5, 25 Dec 2026)
+
+| Question | Answer |
+|---|---|
+| Does the dashboard take gzip? | No: Aspire 17.0.0 answers 500 to protobuf and 400 to JSON, though OTLP says servers must accept it. So compression is a setting, off by default. |
+| How is a web build's address allowed? | `ASPIRE_DASHBOARD_CORS_ALLOWED_ORIGINS` on the AppHost. It replaces the automatic list of the AppHost's own resources. The documented `DASHBOARD__OTLP__CORS__ALLOWEDORIGINS` had no effect there. |
+| What happens to spans offline? | No answer at all means offline: the spans go back to the front of the queue, whose limit (2,048) covers everything waiting. An answer such as 503 means the collector is up, so that batch is still tried five times and then dropped. Nothing is written to disk, which would leave data on a player's device. |
+| What about a partial success? | It is never resent. What was turned down is added to the count of dropped spans. |
+
 The Collector fallback is not needed. Slice 2 (22 Dec 2026) proved the rest: the
 package compiles in Unity 6000.4.2f1, and an IL2CPP web build with stripping on High sent a trace that the dashboard
 joined to the API's span. IL2CPP on Windows and on a headset hasn't been tried.

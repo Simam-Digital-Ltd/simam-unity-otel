@@ -48,6 +48,12 @@ namespace Simam.Otel
             Value += amount;
             HasData = true;
         }
+
+        /// <summary>Follows a total kept elsewhere. Nothing is recorded until it moves.</summary>
+        public void RaiseTo(long total)
+        {
+            if (total > Value) Add(total - Value);
+        }
     }
 
     /// <summary>The latest reading of something that goes up and down.</summary>

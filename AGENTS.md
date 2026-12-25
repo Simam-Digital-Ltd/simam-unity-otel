@@ -24,8 +24,8 @@ Aspire 17 runs from the repo-local `Aspire.Cli` tool (`dotnet/dotnet-tools.json`
 (13.6.1): other repos on this machine depend on it.
 
 `dotnet/src/Simam.UnityOtel.Core` compiles `Runtime/Core` as linked files, so most logic is tested without Unity. Put
-logic there when you can. The Unity layer is tested in `unity/dev-project`; its README has the commands. CI has no Unity
-step.
+logic there when you can. The Unity layer is tested in `unity/dev-project`; its README has the commands. CI
+(`.github/workflows/dotnet.yml`) runs the .NET build and tests; it has no Unity step, which would need a licence.
 
 ## Architecture rules
 
@@ -70,7 +70,8 @@ step.
 
 - .NET 10, C# latest, nullable on, `TreatWarningsAsErrors`, Central Package Management (`dotnet/Directory.Packages.props`).
 - Tests: xUnit v3 and Shouldly. No FluentAssertions.
-- Ports for this repo end in 720: AppHost 17720/15720, dashboard OTLP/HTTP 18720, API 5720.
+- Ports for this repo end in 720: AppHost 17720/15720, dashboard OTLP/HTTP 18720, API 5720,
+  a web build served locally 8720.
 - Commits are authored by Junaid Malik, with no AI co-author trailer. One slice per commit, and the message explains
   why.
 - README and docs end with "Built by Junaid Malik · Simam Digital". MIT licence.

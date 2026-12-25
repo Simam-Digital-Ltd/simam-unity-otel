@@ -41,5 +41,21 @@ namespace Simam.Otel
             for (var i = 0; i < batch.Length; i++) batch[i] = items.Dequeue();
             return batch;
         }
+
+        /// <summary>
+        /// Returns a batch that couldn't be sent to the front. If there isn't room, its oldest items go, as if they had
+        /// never left.
+        /// </summary>
+        public void PutBack(T[] batch)
+        {
+            if (batch == null) throw new ArgumentNullException(nameof(batch));
+
+            var newer = items.ToArray();
+            var skip = Math.Max(0, batch.Length + newer.Length - capacity);
+            DroppedCount += skip;
+            items.Clear();
+            for (var i = skip; i < batch.Length; i++) items.Enqueue(batch[i]);
+            foreach (var item in newer) items.Enqueue(item);
+        }
     }
 }

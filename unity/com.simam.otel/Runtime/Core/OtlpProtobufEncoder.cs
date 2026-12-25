@@ -45,6 +45,8 @@ namespace Simam.Otel
             return writer.ToArray();
         }
 
+        public PartialSuccess ReadPartialSuccess(byte[] response) => PartialSuccess.FromProtobuf(response);
+
         // Field 1 of both ResourceSpans and ResourceMetrics.
         private void WriteResource(OtelResource resource)
         {

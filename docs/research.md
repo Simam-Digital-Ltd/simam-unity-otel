@@ -52,7 +52,8 @@ From [the OTLP specification](https://opentelemetry.io/docs/specs/otlp/) (OTLP 1
   - Enums are **integers**.
   - Keys are lowerCamelCase.
   - 64-bit integers such as `startTimeUnixNano` are decimal strings.
-- `gzip` is allowed and servers must accept it.
+- `gzip` is allowed and servers must accept it. The Aspire 17.0.0 dashboard doesn't: it answers 500 to protobuf and
+  400 to JSON (tried 25 Dec 2026).
 - Retry on 408, 429, 502, 503 and 504 only, and honour `Retry-After`. Never retry a 400, or a 200 with
   `partialSuccess` set.
 
@@ -96,7 +97,8 @@ From [aspire.dev/dashboard/configuration](https://aspire.dev/dashboard/configura
   `x-otlp-api-key` header. Under the AppHost an API key is enabled automatically, according to the browser-telemetry
   page; the configuration page gives `Unsecured` as the default. Slice 1 found that the AppHost does enforce a key
   ([ADR 0001](adr/0001-exporter.md)).
-- CORS: `Dashboard:Otlp:Cors:AllowedOrigins`. This matters only for Unity Web builds. Under the AppHost, resource
+- CORS: `Dashboard:Otlp:Cors:AllowedOrigins`, but under the AppHost only `ASPIRE_DASHBOARD_CORS_ALLOWED_ORIGINS`
+  worked (tried 25 Dec 2026). This matters only for Unity Web builds. Under the AppHost, resource
   origins are allowed automatically.
 
 ## 5. Conclusion

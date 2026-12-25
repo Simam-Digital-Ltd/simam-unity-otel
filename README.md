@@ -8,6 +8,8 @@ scene loads, asset loads and taps line up, in one trace, with the ASP.NET Core A
 build and the sample API show up as one trace in the Aspire dashboard. Frame, memory and reconnect
 metrics work too. It hasn't run on a headset yet.
 
+To use it in a Unity project, start with the [package documentation](unity/com.simam.otel/Documentation~/index.md).
+
 The plan is in [NEXT.md](NEXT.md).
 
 ```mermaid
@@ -61,7 +63,7 @@ dotnet build Simam.UnityOtel.slnx
 dotnet test --solution Simam.UnityOtel.slnx
 ```
 
-`Simam.UnityOtel.AppHost.Tests` starts the real AppHost and checks that the API's spans are children of the client's.
+GitHub Actions runs both on every push. `Simam.UnityOtel.AppHost.Tests` starts the real AppHost and checks that the API's spans are children of the client's.
 
 Run the sample with the repo-local Aspire CLI (`dotnet tool restore`, then `dotnet aspire run`). The global `aspire`
 is 13.6.1 and is left alone. The sample API belongs to "Lantern Grove", an invented XR training app:

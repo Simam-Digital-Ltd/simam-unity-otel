@@ -4,13 +4,16 @@ Sends OpenTelemetry traces and metrics from a Unity client to an OTLP/HTTP colle
 dashboard. Web requests carry a W3C `traceparent` header, so a tap in a headset and the API call behind it show up as
 one trace.
 
-**Status: early.** Spans and metrics work. It hasn't run on a headset yet. See `NEXT.md` at the repository root for the plan, and
+**Status: 0.1.0, early.** Spans and metrics work. It hasn't run on a headset yet. See `NEXT.md` at the repository root for the plan, and
 `docs/adr/0001-exporter.md` for why this package doesn't use the OpenTelemetry .NET SDK.
 
 ## Install
 
-In Package Manager, choose **Add package from disk** and pick this folder's `package.json`. Alternatively, add a
-git URL with `?path=unity/com.simam.otel`.
+In Package Manager, choose **Install package from git URL** and enter
+`https://github.com/Simam-Digital-Ltd/simam-unity-otel.git?path=unity/com.simam.otel#v0.1.0`. Or choose **Install package
+from disk** and pick this folder's `package.json`.
+
+The [documentation](Documentation~/index.md) covers collectors, web builds, privacy and troubleshooting.
 
 ## Try it
 
@@ -36,7 +39,10 @@ SimamOtel.Marker("checkpoint.reached", span: level);
 level.End();
 ```
 
-- Spans are sent every 5 seconds, and when the app pauses or quits (best effort: the app may close first).
+- Spans are sent every 5 seconds, and when the app pauses or quits. Quitting doesn't wait, so the last ones can be lost:
+  call `SimamOtel.Flush()` a moment before.
+- While the collector can't be reached, up to 2,048 spans wait in memory. `SimamOtel.DroppedSpans` counts any that are lost.
+- Gzip is off by default, because the Aspire 17 dashboard refuses it.
 - `TracedAddressables.LoadAssetAsync` is there when the project has Addressables.
 - Scenes loaded without `SimamOtel.LoadSceneAsync` show up as a "scene loaded" moment with no duration.
 - Call `SimamOtel.CountReconnect()` when your game gets its connection to a server back.
@@ -55,6 +61,7 @@ Sent every 10 seconds unless you turn off **Send Metrics**. They are running tot
 | `simam.unity.memory.used`, `.reserved` | gauge, bytes | Unity's own totals |
 | `simam.unity.memory.managed.used` | gauge, bytes | C# objects |
 | `simam.unity.connection.reconnects` | counter | From `CountReconnect`; not sent until the first one |
+| `simam.unity.span.dropped` | counter | Spans that never reached the collector; not sent until the first one |
 
 Everything also carries the operating system's type, name and version, without the build number.
 

@@ -34,6 +34,9 @@ namespace Simam.Otel
 
         [SerializeField] private OtlpEncoding encoding = OtlpEncoding.Protobuf;
 
+        [Tooltip("Gzip makes requests smaller. Collectors accept it, but the Aspire 17 dashboard refuses it.")]
+        [SerializeField] private OtlpCompression compression = OtlpCompression.None;
+
         [Tooltip("Frame times, dropped frames, memory and reconnects, every 10 seconds.")]
         [SerializeField] private bool sendMetrics = true;
 
@@ -52,6 +55,9 @@ namespace Simam.Otel
         public float SamplingRatio { get => samplingRatio; set => samplingRatio = Mathf.Clamp01(value); }
 
         public OtlpEncoding Encoding { get => encoding; set => encoding = value; }
+
+        /// <summary>Off by default, because the Aspire 17 dashboard refuses compressed requests.</summary>
+        public OtlpCompression Compression { get => compression; set => compression = value; }
 
         /// <summary>Frame times, dropped frames, memory and reconnects.</summary>
         public bool SendMetrics { get => sendMetrics; set => sendMetrics = value; }

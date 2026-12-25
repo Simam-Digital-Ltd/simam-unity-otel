@@ -12,5 +12,6 @@ namespace Simam.Otel
         public const string MemoryReserved = "simam.unity.memory.reserved";
         public const string ManagedMemoryUsed = "simam.unity.memory.managed.used";
         public const string Reconnects = "simam.unity.connection.reconnects";
+        public const string SpansDropped = "simam.unity.span.dropped";
     }
 }

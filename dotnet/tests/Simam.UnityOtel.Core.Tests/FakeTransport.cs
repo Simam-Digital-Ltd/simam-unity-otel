@@ -13,20 +13,23 @@ internal sealed class FakeTransport : IExportTransport
 
     public string? ContentType { get; private set; }
 
+    public string? ContentEncoding { get; private set; }
+
     public int? AnswerAtOnce { get; set; }
 
-    public void Send(byte[] body, string contentType, Action<ExportResult> done)
+    public void Send(ExportPayload payload, Action<ExportResult> done)
     {
-        ContentType = contentType;
-        Sent.Add(body);
+        ContentType = payload.ContentType;
+        ContentEncoding = payload.ContentEncoding;
+        Sent.Add(payload.Body);
         _pending.Add(done);
         if (AnswerAtOnce is { } status) Complete(_pending.Count - 1, status);
     }
 
-    public void Complete(int index, int status, string? retryAfter = null)
+    public void Complete(int index, int status, string? retryAfter = null, byte[]? body = null)
     {
         var done = _pending[index];
         _pending[index] = null;
-        done?.Invoke(new ExportResult(status, retryAfter));
+        done?.Invoke(new ExportResult(status, retryAfter, body));
     }
 }

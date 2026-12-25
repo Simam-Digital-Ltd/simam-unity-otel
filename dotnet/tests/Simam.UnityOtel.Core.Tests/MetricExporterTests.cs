@@ -1,3 +1,4 @@
+using Google.Protobuf;
 using OpenTelemetry.Proto.Collector.Metrics.V1;
 using Simam.Otel;
 
@@ -101,6 +102,17 @@ public class MetricExporterTests
 
         _transport.Sent.Count.ShouldBe(12);
         _warnings.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Says_so_when_some_data_points_were_turned_down()
+    {
+        _counter.Add(1);
+        Advance(10);
+        var answer = new ExportMetricsServiceResponse { PartialSuccess = new() { RejectedDataPoints = 1, ErrorMessage = "too old" } };
+        _transport.Complete(0, 200, body: answer.ToByteArray());
+
+        _warnings.ShouldHaveSingleItem().ShouldContain("too old");
     }
 
     [Fact]

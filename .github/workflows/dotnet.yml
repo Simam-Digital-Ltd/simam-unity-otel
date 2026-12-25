@@ -1,0 +1,32 @@
+# The .NET half only: the exporter core, the sample API and the joined-trace test. The Unity tests need a licensed
+# editor, so they run by hand (unity/dev-project/README.md).
+name: .NET
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dotnet
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: dotnet/global.json
+      # The Aspire CLI brings the launcher that the joined-trace test starts the AppHost with.
+      - run: dotnet tool restore
+      - run: dotnet build Simam.UnityOtel.slnx
+      - run: dotnet test --solution Simam.UnityOtel.slnx --no-build

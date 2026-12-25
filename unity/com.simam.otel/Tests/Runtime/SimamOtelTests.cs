@@ -286,6 +286,44 @@ namespace Simam.Otel.Tests
         }
 
         [UnityTest]
+        public IEnumerator Nothing_is_compressed_by_default()
+        {
+            SimamOtel.Start(settings);
+            for (var i = 0; i < 50; i++) SimamOtel.StartSpan("open lantern").End();
+            SimamOtel.Flush();
+            yield return Until(() => server.Exports.Count > 0);
+            Assert.That(server.Exports.Single().Zipped, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Gzip_arrives_readable()
+        {
+            settings.Compression = OtlpCompression.Gzip;
+            SimamOtel.Start(settings);
+            for (var i = 0; i < 50; i++) SimamOtel.StartSpan("open lantern").End();
+            SimamOtel.Flush();
+            yield return Until(() => server.Exports.Count > 0);
+
+            Assert.That(server.Exports.Single().Zipped, Is.True);
+            Assert.That(Body, Does.Contain("open lantern").And.EndWith("}"));
+        }
+
+        [UnityTest]
+        public IEnumerator Spans_the_collector_turned_down_are_counted_and_reported()
+        {
+            server.TraceAnswer = "{\"partialSuccess\":{\"rejectedSpans\":\"2\",\"errorMessage\":\"too old\"}}";
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("too old"));
+            SimamOtel.Start(settings);
+            for (var i = 0; i < 3; i++) SimamOtel.StartSpan("x").End();
+            SimamOtel.Flush();
+            yield return Until(() => SimamOtel.DroppedSpans > 0);
+            Assert.That(SimamOtel.DroppedSpans, Is.EqualTo(2));
+
+            SimamOtel.Flush();
+            yield return Until(() => MetricsBody.Contains("simam.unity.span.dropped"));
+        }
+
+        [UnityTest]
         public IEnumerator Metrics_go_out_by_themselves()
         {
             SimamOtel.Start(settings);

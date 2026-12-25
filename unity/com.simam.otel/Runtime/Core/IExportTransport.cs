@@ -6,7 +6,7 @@ namespace Simam.Otel
     public interface IExportTransport
     {
         /// <summary>Starts sending and returns. Calls <paramref name="done"/> once, on the main thread.</summary>
-        void Send(byte[] body, string contentType, Action<ExportResult> done);
+        void Send(ExportPayload payload, Action<ExportResult> done);
     }
 
     /// <summary>What the collector answered.</summary>
@@ -15,8 +15,9 @@ namespace Simam.Otel
         /// <summary>Pass this as the status when the platform refused to send the request. It isn't retried.</summary>
         public const int NotSent = -1;
 
-        public ExportResult(int statusCode, string retryAfter)
+        public ExportResult(int statusCode, string retryAfter, byte[] body = null)
         {
+            Body = body;
             StatusCode = statusCode;
             RetryAfter = retryAfter;
         }
@@ -26,5 +27,10 @@ namespace Simam.Otel
 
         /// <summary>The Retry-After header, or null.</summary>
         public string RetryAfter { get; }
+
+        /// <summary>The body of the answer, or null.</summary>
+        public byte[] Body { get; }
+
+        public bool IsSuccess => StatusCode >= 200 && StatusCode < 300;
     }
 }

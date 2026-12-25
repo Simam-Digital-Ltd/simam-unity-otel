@@ -46,11 +46,22 @@ public static class DevProject
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.FullWithoutStacktrace;
         PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
 
+        Build(BuildTarget.WebGL, Path.Combine("Builds", "Web"));
+    }
+
+    /// <summary>A Windows build on Mono, to see what happens when a player quits.</summary>
+    public static void BuildWindows() =>
+        Build(BuildTarget.StandaloneWindows64, Path.Combine("Builds", "Windows", "Smoke.exe"));
+
+    private static void Build(BuildTarget target, string path)
+    {
+        // This project only ever talks to localhost.
+        PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = new[] { BootScene, GroveScene },
-            locationPathName = Path.Combine("Builds", "Web"),
-            target = BuildTarget.WebGL,
+            locationPathName = path,
+            target = target,
             options = BuildOptions.None,
         });
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);

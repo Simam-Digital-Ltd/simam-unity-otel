@@ -13,5 +13,8 @@ namespace Simam.Otel
 
         /// <summary>The body for <c>POST /v1/metrics</c>. Leaves out metrics without data.</summary>
         byte[] EncodeMetrics(OtelResource resource, IReadOnlyList<Metric> metrics, ulong timeUnixNano);
+
+        /// <summary>Reads the collector's answer to a request it accepted. Any answer will do, null included.</summary>
+        PartialSuccess ReadPartialSuccess(byte[] response);
     }
 }

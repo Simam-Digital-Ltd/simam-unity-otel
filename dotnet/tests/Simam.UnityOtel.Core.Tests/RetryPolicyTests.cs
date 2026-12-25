@@ -45,6 +45,13 @@ public class RetryPolicyTests
     public void Waits_twice_as_long_each_time(int attempt, double seconds) =>
         Delay(Policy(random: 1), null, attempt).ShouldBe(TimeSpan.FromSeconds(seconds));
 
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(5, 16)]
+    [InlineData(500, 16)]
+    public void The_wait_while_offline_stops_growing(int attempt, double seconds) =>
+        Policy(random: 1).Backoff(attempt).ShouldBe(TimeSpan.FromSeconds(seconds));
+
     [Fact]
     public void Jitter_can_halve_the_wait() =>
         Delay(Policy(random: 0), null, 3).ShouldBe(TimeSpan.FromSeconds(2));

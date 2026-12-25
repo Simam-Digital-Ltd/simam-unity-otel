@@ -12,7 +12,8 @@ namespace Simam.Otel
         /// <summary>Pass this as the status when the request never got a response.</summary>
         public const int NoResponse = 0;
 
-        private const int MaxAttempts = 5;
+        /// <summary>A batch the collector keeps failing on is dropped after this many tries.</summary>
+        public const int MaxAttempts = 5;
 
         private readonly Func<double> random;
 
@@ -32,13 +33,18 @@ namespace Simam.Otel
             delay = default;
             if (attempt >= MaxAttempts || !IsTemporary(statusCode)) return false;
 
-            if (!TryParseRetryAfter(retryAfter, now, out delay))
-            {
-                var seconds = Math.Pow(2, attempt - 1);
-                delay = TimeSpan.FromSeconds(seconds * (0.5 + (random() / 2)));
-            }
-
+            if (!TryParseRetryAfter(retryAfter, now, out delay)) delay = Backoff(attempt);
             return true;
+        }
+
+        /// <summary>
+        /// How long to wait after nothing answered for the <paramref name="attempt"/>th time in a row: 1 second, then twice
+        /// as long each time up to 16.
+        /// </summary>
+        public TimeSpan Backoff(int attempt)
+        {
+            var seconds = Math.Pow(2, Math.Min(attempt, MaxAttempts) - 1);
+            return TimeSpan.FromSeconds(seconds * (0.5 + (random() / 2)));
         }
 
         private static bool IsTemporary(int statusCode)
