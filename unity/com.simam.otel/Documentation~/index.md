@@ -22,8 +22,6 @@ In Package Manager, choose **Install package from git URL** and enter:
 https://github.com/Simam-Digital-Ltd/simam-unity-otel.git?path=unity/com.simam.otel#v0.1.0
 ```
 
-While the repository is private, git on your PC must be signed in to an account that can see it.
-
 ## A first trace
 
 1. Choose **Assets > Create > Simam > OpenTelemetry Settings** and enter your collector's address.
