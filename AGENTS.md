@@ -62,7 +62,8 @@ logic there when you can. The Unity layer is tested in `unity/dev-project`; its 
 2. **Fictional data only.** Never name a real employer, client or public health body anywhere in the repository.
 3. **No package downloads without Junaid's go.** The .NET sample uses versions already in the local NuGet cache. Name
    a new package in `docs/research.md` and ask.
-4. **Never install or upgrade a Unity Editor, and never open or modify Junaid's Unity projects.** Reading them is allowed. The only project to open is `unity/dev-project`.
+4. **Never install or upgrade a Unity Editor.** The only Unity project to open is `unity/dev-project`; leave any other
+   on the machine alone.
 5. **Tests prove behaviour.** Never delete or weaken a test to make a build pass.
 6. **Processes are stopped by PID**, never by name: other work on this machine runs `dotnet` and Aspire too.
 

@@ -20,7 +20,7 @@ Each slice below is one commit (or a short series) that leaves the build green.
 
 ## Slice 2: Unity hooks for spans (done 22 Dec 2026)
 
-- `unity/dev-project` is the empty Unity project Junaid chose for this. Tests: 20 play mode, 6 edit mode, plus 3 for
+- `unity/dev-project` is an empty Unity project made for this. Tests: 20 play mode, 6 edit mode, plus 3 for
   Addressables in a scratch copy.
 - `SimamOtel` (start, stop, spans, markers, scene loads), `SimamOtelSettings` with an inspector, `TracedWebRequest` and
   `TracedAddressables`. A hidden object drives the exporter from `Update` and flushes on pause and quit.
@@ -92,10 +92,9 @@ Each slice below is one commit (or a short series) that leaves the build green.
 - The sample README's steps by hand: saving a dashboard key and creating the settings asset.
 - Compression against a real OpenTelemetry Collector; only a small stand-in server has unpacked it.
 
-## Open questions for Junaid
+## Open questions
 
 - Should the package minimum stay at Unity `6000.0`, or must 2022.3 be supported?
-- The repo is private at `Simam-Digital-Ltd/simam-unity-otel`. Should it go public?
 
 ---
 
