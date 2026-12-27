@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- The sample's README and the docs now give steps for the Aspire dashboard's key that work with Aspire 17.
+
 ## [0.1.0] - 2026-12-25
 
 First version.

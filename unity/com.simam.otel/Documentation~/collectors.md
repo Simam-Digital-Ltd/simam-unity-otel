@@ -8,8 +8,9 @@ over gRPC isn't supported, because UnityWebRequest can't speak it.
 - **Address:** OTLP over HTTP is off until the AppHost's launch profile sets `ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL`,
   for example to `http://localhost:18720`. With an `https` profile, a plain `http` address also needs
   `ASPIRE_ALLOW_UNSECURED_TRANSPORT` set to `true`.
-- **Key:** the dashboard refuses telemetry without its key, and the AppHost makes a new one for every run. Set
-  `AppHost:OtlpApiKey` in the AppHost's user secrets to keep one, and send it in a header called `x-otlp-api-key`.
+- **Key:** the dashboard refuses telemetry without its key, sent in a header called `x-otlp-api-key`. Aspire 17
+  makes one on the AppHost's first run and keeps it. To print it, run `aspire secret get "AppHost:OtlpApiKey"`. Don't set
+  it with `dotnet user-secrets`: Aspire 17 only imports those once, the first time an AppHost runs.
 - **Encoding:** it takes protobuf (the default) and JSON.
 - **Compression:** leave it off. Aspire 17.0.0 answers gzip with an error (500 for protobuf, 400 for JSON).
 

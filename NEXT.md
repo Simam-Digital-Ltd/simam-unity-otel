@@ -89,7 +89,6 @@ Each slice below is one commit (or a short series) that leaves the build green.
 
 - Anything on a headset, including the XR refresh rate, dropped-frame count and display name.
 - A 6000.0 editor, and IL2CPP outside the web. This PC has neither installed.
-- The sample README's steps by hand: saving a dashboard key and creating the settings asset.
 - Compression against a real OpenTelemetry Collector; only a small stand-in server has unpacked it.
 
 ## Open questions

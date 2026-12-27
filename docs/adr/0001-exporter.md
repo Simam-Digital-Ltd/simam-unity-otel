@@ -80,7 +80,7 @@ Tested with Aspire 17.0.0, the `http` launch profile, and payloads from our own 
 | Does it accept protobuf? | Yes: 200, and the spans show up. |
 | Does it accept JSON? | Yes: 200, and the spans show up. The docs don't promise it, so protobuf stays the default. |
 | Is the API key enforced under the AppHost? | Yes: 401 without `x-otlp-api-key`. |
-| How does a client get the key? | The AppHost makes a new one for each run unless `AppHost:OtlpApiKey` is set. Set it, and the client can use a known development key. |
+| How does a client get the key? | Aspire 17 makes one on the first run and keeps it in `~/.aspire/secrets`. `aspire secret get "AppHost:OtlpApiKey"` prints it. .NET user secrets are only imported once, on the first run (corrected 27 Dec 2026). |
 | Where is OTLP/HTTP switched on? | `ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL` in `launchSettings.json` works. No `aspire.config.json` profile is needed. |
 | Do the traces join? | Yes: our root span, our client span and the API's server span appeared as one trace, through `traceparent`. |
 
