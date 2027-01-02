@@ -19,7 +19,7 @@ It hasn't run on a headset yet, or on IL2CPP outside the web.
 In Package Manager, choose **Install package from git URL** and enter:
 
 ```
-https://github.com/Simam-Digital-Ltd/simam-unity-otel.git?path=unity/com.simam.otel#v0.1.0
+https://github.com/Simam-Digital-Ltd/simam-unity-otel.git?path=unity/com.simam.otel#v0.1.1
 ```
 
 ## A first trace

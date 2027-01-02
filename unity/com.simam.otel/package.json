@@ -1,6 +1,6 @@
 {
   "name": "com.simam.otel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "Simam OpenTelemetry Bridge",
   "description": "Sends OpenTelemetry traces and metrics from a Unity client to an OTLP/HTTP collector, such as the .NET Aspire dashboard. W3C trace context on web requests joins client spans to the API spans behind them. Privacy-first: no user content or device identifiers unless you opt in.",
   "unity": "6000.0",

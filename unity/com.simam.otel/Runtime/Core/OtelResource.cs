@@ -9,7 +9,7 @@ namespace Simam.Otel
         public const string SdkName = "simam.unity.otel";
 
         /// <summary>Keep in step with the version in package.json.</summary>
-        public const string SdkVersion = "0.1.0";
+        public const string SdkVersion = "0.1.1";
 
         private OtelResource()
         {
